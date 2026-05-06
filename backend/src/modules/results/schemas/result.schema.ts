@@ -8,6 +8,9 @@ class SubmittedAnswer {
 
   @Prop({ required: true })
   selectedAnswer: string;
+
+  @Prop({ default: false })
+  isCorrect: boolean;
 }
 export const SubmittedAnswerSchema =
   SchemaFactory.createForClass(SubmittedAnswer);
@@ -36,6 +39,9 @@ export class Result extends Document {
   percentage?: number;
 
   @Prop()
+  totalScore?: number;
+
+  @Prop()
   timeTaken?: number; // in seconds
 
   @Prop({
@@ -45,7 +51,7 @@ export class Result extends Document {
   })
   status: string;
 
-  @Prop({ enum: ['manual', 'auto_timeout', 'system_forced'] })
+  @Prop({ enum: ['manual', 'auto_timeout', 'system_forced', 'cheating_detected'] })
   submitType?: string;
 
   @Prop({ required: true, default: Date.now })

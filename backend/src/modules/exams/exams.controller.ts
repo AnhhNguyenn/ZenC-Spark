@@ -76,6 +76,11 @@ export class ExamsController {
     return this.examsService.getExamResult(id, req.user.userId);
   }
 
+  @Get('results/:resultId')
+  getResultById(@Param('resultId') resultId: string, @Request() req) {
+    return this.examsService.getResultById(resultId, req.user.userId);
+  }
+
   @Post(':id/draft')
   saveDraft(
     @Param('id') id: string,

@@ -22,7 +22,9 @@ export default function AdminExamsPage() {
     description: '', 
     courseId: '', 
     timeLimit: 60, 
-    status: 'draft' 
+    totalScore: 10,
+    status: 'draft',
+    questionIds: [] as string[]
   });
   const [submitting, setSubmitting] = useState(false);
 
@@ -30,8 +32,8 @@ export default function AdminExamsPage() {
     setLoading(true);
     try {
       const [examsRes, coursesRes] = await Promise.all([
-        api.get('/exams'),
-        api.get('/courses')
+        api.get('/exams?limit=1000'),
+        api.get('/courses?limit=1000')
       ]);
       setExams(examsRes.data.data || []);
       setCourses(coursesRes.data.data || []);
@@ -48,7 +50,7 @@ export default function AdminExamsPage() {
 
   const openCreateModal = () => {
     setEditingId(null);
-    setFormData({ title: '', description: '', courseId: '', timeLimit: 60, status: 'draft' });
+    setFormData({ title: '', description: '', courseId: '', timeLimit: 60, totalScore: 10, status: 'draft', questionIds: [] });
     setIsModalOpen(true);
   };
 
@@ -57,9 +59,11 @@ export default function AdminExamsPage() {
     setFormData({ 
       title: exam.title, 
       description: exam.description || '', 
-      courseId: exam.courseId?._id || '', 
+      courseId: typeof exam.courseId === 'object' ? exam.courseId?._id : (exam.courseId || ''), 
       timeLimit: exam.timeLimit || exam.duration || 60, 
-      status: exam.status || (exam.isPublished ? 'published' : 'draft')
+      totalScore: exam.totalScore || 10,
+      status: exam.status || (exam.isPublished ? 'published' : 'draft'),
+      questionIds: exam.questionIds || []
     });
     setIsModalOpen(true);
   };
@@ -68,11 +72,19 @@ export default function AdminExamsPage() {
     e.preventDefault();
     setSubmitting(true);
     try {
+      const payload = {
+        title: formData.title,
+        courseId: formData.courseId,
+        duration: Number(formData.timeLimit),
+        isPublished: formData.status === 'published',
+        questionIds: formData.questionIds || []
+      };
+
       if (editingId) {
-        await api.patch(`/exams/${editingId}`, formData);
+        await api.patch(`/exams/${editingId}`, payload);
         toast.success('Cập nhật bài thi thành công');
       } else {
-        await api.post('/exams', formData);
+        await api.post('/exams', payload);
         toast.success('Tạo bài thi thành công');
       }
       setIsModalOpen(false);
@@ -86,8 +98,8 @@ export default function AdminExamsPage() {
 
   const handleStatusChange = async (id: string, isPublished: boolean) => {
     try {
-      await api.patch(`/exams/${id}`, { status: isPublished ? 'published' : 'draft' });
-      setExams(exams.map(e => e._id === id ? { ...e, status: isPublished ? 'published' : 'draft', isPublished } : e));
+      await api.patch(`/exams/${id}`, { isPublished });
+      setExams(exams.map(e => e._id === id ? { ...e, isPublished } : e));
       toast.success(isPublished ? 'Đã xuất bản bài thi' : 'Đã ẩn bài thi');
     } catch (error: any) {
       toast.error('Lỗi khi thay đổi trạng thái');

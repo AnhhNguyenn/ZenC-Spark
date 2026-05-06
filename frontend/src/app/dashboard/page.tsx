@@ -5,9 +5,11 @@ import { useAuthStore } from '@/store/useAuthStore';
 import { PermissionProtect } from '@/components/auth/PermissionProtect';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { BookOpen, Trophy, ArrowRight, Bell, FileText, ChevronRight } from 'lucide-react';
+import { BookOpen, Trophy, ArrowRight, Bell, FileText, ChevronRight, Clock, Calendar } from 'lucide-react';
 import { api } from '@/lib/axios';
 import Link from 'next/link';
+import { format } from 'date-fns';
+import { vi } from 'date-fns/locale';
 
 export default function DashboardPage() {
   const { user } = useAuthStore();
@@ -34,6 +36,15 @@ export default function DashboardPage() {
   const recentResults = dashboardData?.recentResults || [];
   const stats = dashboardData?.stats || { totalExams: 0, avgScore: 0, rank: 0, totalUsers: 0 };
   const upcomingExam = dashboardData?.upcomingExam || null;
+
+  const formatDate = (date: any) => {
+    if (!date) return '';
+    try {
+      return format(new Date(date), 'HH:mm - dd/MM/yyyy', { locale: vi });
+    } catch (e) {
+      return date;
+    }
+  };
 
   return (
     <PermissionProtect fallback={<div className="p-8 text-center text-red-500">Access Denied. Please log in.</div>}>
@@ -119,72 +130,106 @@ export default function DashboardPage() {
           </div>
         </div>
 
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mt-6">
-          {/* Notifications */}
-          <Card className="rounded-2xl border-slate-100 shadow-sm overflow-hidden flex flex-col h-[350px]">
-            <CardHeader className="border-b border-slate-50 py-4 px-6 flex flex-row items-center justify-between bg-white">
-              <CardTitle className="text-lg font-bold text-slate-800">Thông báo</CardTitle>
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 mt-6">
+          {/* Notifications - Premium Style */}
+          <Card className="rounded-[2.5rem] border-slate-100 shadow-xl shadow-slate-200/40 overflow-hidden flex flex-col h-[450px] bg-white">
+            <CardHeader className="border-b border-slate-50 py-6 px-8 flex flex-row items-center justify-between bg-white/50 backdrop-blur-sm sticky top-0 z-10">
+              <div className="flex items-center space-x-3">
+                <div className="w-10 h-10 rounded-xl bg-blue-50 flex items-center justify-center">
+                  <Bell className="h-5 w-5 text-blue-600" />
+                </div>
+                <CardTitle className="text-xl font-black text-slate-900 uppercase tracking-tight">Thông báo</CardTitle>
+              </div>
+              <span className="px-3 py-1 bg-blue-50 text-blue-600 rounded-full text-[10px] font-black uppercase tracking-widest">Mới nhất</span>
             </CardHeader>
-            <CardContent className="p-0 flex-1 overflow-y-auto custom-scrollbar">
-              <div className="divide-y divide-slate-50">
+            <CardContent className="p-2 flex-1 overflow-y-auto no-scrollbar">
+              <div className="space-y-2 p-2">
                 {loading ? (
-                  <div className="p-6 text-center text-slate-500">Đang tải...</div>
+                  <div className="py-20 flex flex-col items-center justify-center space-y-3">
+                    <div className="w-8 h-8 border-4 border-blue-600/20 border-t-blue-600 rounded-full animate-spin"></div>
+                    <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest">Đang tải tin tức...</p>
+                  </div>
                 ) : notifications.length > 0 ? (
                   notifications.map((note: any) => (
-                    <div key={note._id || note.id} className="p-4 px-6 hover:bg-slate-50 transition-colors flex items-start space-x-4 cursor-pointer group">
-                      <div className="mt-0.5 p-2 bg-blue-50 rounded-full group-hover:bg-blue-100 transition-colors flex-shrink-0">
-                        <Bell className="h-4 w-4 text-blue-600" />
+                    <div key={note._id || note.id} className="p-5 rounded-3xl hover:bg-slate-50 transition-all duration-300 flex items-start space-x-4 cursor-pointer group relative overflow-hidden">
+                      <div className="absolute left-0 top-1/2 -translate-y-1/2 w-1 h-8 bg-blue-600 rounded-r-full opacity-0 group-hover:opacity-100 transition-all"></div>
+                      <div className="mt-1 flex-shrink-0">
+                         <div className={`w-2 h-2 rounded-full ${note.isRead ? 'bg-slate-200' : 'bg-blue-600 animate-pulse'}`}></div>
                       </div>
                       <div className="flex-1 min-w-0">
-                        <p className="text-sm font-semibold text-slate-700 leading-snug group-hover:text-blue-600 transition-colors">{note.title}</p>
-                        <p className="text-xs text-slate-400 mt-1.5 flex items-center">
-                          <span className="inline-block w-1.5 h-1.5 rounded-full bg-slate-300 mr-2"></span>
-                          {note.createdAt || note.date}
-                        </p>
+                        <p className="text-base font-bold text-slate-800 leading-tight group-hover:text-blue-600 transition-colors mb-2 uppercase tracking-tight">{note.title}</p>
+                        <p className="text-sm text-slate-500 line-clamp-2 mb-3 leading-relaxed">{note.message}</p>
+                        <div className="flex items-center text-[10px] font-black text-slate-400 uppercase tracking-widest">
+                          <Clock className="h-3.5 w-3.5 mr-1.5" />
+                          {formatDate(note.createdAt)}
+                        </div>
                       </div>
                     </div>
                   ))
                 ) : (
-                  <div className="p-6 text-center text-slate-500">Chưa có thông báo nào.</div>
+                  <div className="py-20 flex flex-col items-center justify-center space-y-4 opacity-40">
+                    <Bell className="h-12 w-12 text-slate-300" />
+                    <p className="text-xs font-bold text-slate-400 uppercase tracking-widest">Hộp thư hiện đang trống</p>
+                  </div>
                 )}
               </div>
             </CardContent>
           </Card>
 
-          {/* Recent Results */}
-          <Card className="rounded-2xl border-slate-100 shadow-sm overflow-hidden flex flex-col h-[350px]">
-            <CardHeader className="border-b border-slate-50 py-4 px-6 flex flex-row items-center justify-between bg-white">
-              <CardTitle className="text-lg font-bold text-slate-800">Kết quả gần đây</CardTitle>
-              <Link href="/results" className="text-sm font-medium text-primary hover:underline flex items-center">
-                Xem tất cả <ChevronRight className="h-4 w-4 ml-0.5" />
+          {/* Recent Results - Dashboard Style */}
+          <Card className="rounded-[2.5rem] border-slate-100 shadow-xl shadow-slate-200/40 overflow-hidden flex flex-col h-[450px] bg-white">
+            <CardHeader className="border-b border-slate-50 py-6 px-8 flex flex-row items-center justify-between bg-white/50 backdrop-blur-sm sticky top-0 z-10">
+              <div className="flex items-center space-x-3">
+                <div className="w-10 h-10 rounded-xl bg-primary/10 flex items-center justify-center">
+                  <Trophy className="h-5 w-5 text-primary" />
+                </div>
+                <CardTitle className="text-xl font-black text-slate-900 uppercase tracking-tight">Kết quả gần đây</CardTitle>
+              </div>
+              <Link href="/results" className="text-[10px] font-black text-primary hover:text-primary/80 uppercase tracking-widest flex items-center transition-colors">
+                Xem tất cả <ChevronRight className="h-3.5 w-3.5 ml-1" />
               </Link>
             </CardHeader>
-            <CardContent className="p-0 flex-1 overflow-y-auto custom-scrollbar">
-              <div className="divide-y divide-slate-50">
+            <CardContent className="p-2 flex-1 overflow-y-auto no-scrollbar">
+              <div className="space-y-2 p-2">
                 {loading ? (
-                  <div className="p-6 text-center text-slate-500">Đang tải...</div>
+                  <div className="py-20 flex flex-col items-center justify-center space-y-3">
+                    <div className="w-8 h-8 border-4 border-primary/20 border-t-primary rounded-full animate-spin"></div>
+                    <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest">Đang tính toán điểm số...</p>
+                  </div>
                 ) : recentResults.length > 0 ? (
                   recentResults.map((result: any) => (
-                    <div key={result._id || result.id} className="p-4 px-6 hover:bg-slate-50 transition-colors flex items-center justify-between cursor-pointer group">
-                      <div className="flex items-center space-x-4">
-                        <div className={`w-10 h-10 rounded-xl flex items-center justify-center font-bold text-sm bg-primary/10 text-primary`}>
-                          {result.exam?.subject?.charAt(0) || 'E'}
+                    <Link href={`/results/${result._id}`} key={result._id || result.id}>
+                      <div className="p-5 rounded-3xl hover:bg-slate-50 transition-all duration-300 flex items-center justify-between group cursor-pointer border border-transparent hover:border-slate-100">
+                        <div className="flex items-center space-x-4">
+                          <div className={`w-14 h-14 rounded-2xl flex items-center justify-center font-black text-lg bg-slate-50 text-slate-400 group-hover:bg-primary/10 group-hover:text-primary transition-all duration-500 shadow-inner`}>
+                            {result.examId?.subject?.charAt(0) || 'E'}
+                          </div>
+                          <div>
+                            <p className="text-lg font-black text-slate-800 group-hover:text-primary transition-colors uppercase tracking-tight">{result.examId?.title || 'BÀI THI'}</p>
+                            <div className="flex items-center text-[10px] font-bold text-slate-400 uppercase tracking-widest mt-1">
+                               <Calendar className="w-3.5 h-3.5 mr-1.5" /> {formatDate(result.submittedAt)}
+                            </div>
+                          </div>
                         </div>
-                        <div>
-                          <p className="text-sm font-bold text-slate-800 group-hover:text-primary transition-colors">{result.exam?.title || result.subject}</p>
-                          <p className="text-xs text-slate-400 mt-0.5">{new Date(result.createdAt || result.date).toLocaleDateString()}</p>
+                        <div className="flex items-center space-x-6">
+                          <div className="text-right">
+                            <div className={`text-2xl font-black tracking-tighter ${parseFloat(result.score) >= 5 ? 'text-emerald-500' : 'text-rose-500'}`}>
+                              {result.score}
+                            </div>
+                            <div className="text-[8px] font-black text-slate-300 uppercase tracking-widest">Điểm / 10</div>
+                          </div>
+                          <div className="w-10 h-10 rounded-full border border-slate-100 flex items-center justify-center group-hover:bg-slate-900 group-hover:border-slate-900 transition-all duration-500">
+                             <ArrowRight className="h-4 w-4 text-slate-300 group-hover:text-white transition-colors" />
+                          </div>
                         </div>
                       </div>
-                      <div className="flex items-center space-x-4">
-                        <div className="text-right">
-                          <span className="text-lg font-bold text-slate-700">{result.score}</span>
-                        </div>
-                        <ArrowRight className="h-4 w-4 text-slate-300 group-hover:text-primary transition-colors" />
-                      </div>
-                    </div>
+                    </Link>
                   ))
                 ) : (
-                  <div className="p-6 text-center text-slate-500">Chưa có kết quả thi nào.</div>
+                  <div className="py-20 flex flex-col items-center justify-center space-y-4 opacity-40">
+                    <FileText className="h-12 w-12 text-slate-300" />
+                    <p className="text-xs font-bold text-slate-400 uppercase tracking-widest">Chưa thực hiện bài thi nào</p>
+                  </div>
                 )}
               </div>
             </CardContent>

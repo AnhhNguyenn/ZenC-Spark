@@ -7,6 +7,7 @@ import {
 import { InjectModel } from '@nestjs/mongoose';
 import { Model, Types } from 'mongoose';
 import { Question } from './schemas/question.schema';
+import { Exam } from '../exams/schemas/exam.schema';
 import { CreateQuestionDto } from './dto/create-question.dto';
 import { UpdateQuestionDto } from './dto/update-question.dto';
 import { PaginationDto } from '../../common/dto/pagination.dto';
@@ -15,6 +16,7 @@ import { PaginationDto } from '../../common/dto/pagination.dto';
 export class QuestionsService {
   constructor(
     @InjectModel(Question.name) private questionModel: Model<Question>,
+    @InjectModel(Exam.name) private examModel: Model<Exam>,
   ) {}
 
   async create(
@@ -29,9 +31,19 @@ export class QuestionsService {
     const createdQuestion = new this.questionModel({
       ...createQuestionDto,
       courseId: new Types.ObjectId(createQuestionDto.courseId),
+      examId: createQuestionDto.examId ? new Types.ObjectId(createQuestionDto.examId) : undefined,
       teacherId: new Types.ObjectId(teacherId),
     });
-    return createdQuestion.save();
+    const savedQuestion = await createdQuestion.save();
+
+    // Link to exam if examId is provided
+    if (createQuestionDto.examId) {
+      await this.examModel.findByIdAndUpdate(createQuestionDto.examId, {
+        $push: { questionIds: savedQuestion._id },
+      });
+    }
+
+    return savedQuestion;
   }
 
   async createBulk(
@@ -62,7 +74,13 @@ export class QuestionsService {
 
     const skip = (page - 1) * limit;
     const [data, total] = await Promise.all([
-      this.questionModel.find(query).skip(skip).limit(limit).lean().exec(),
+      this.questionModel
+        .find(query)
+        .populate('examId', 'title')
+        .skip(skip)
+        .limit(limit)
+        .lean()
+        .exec(),
       this.questionModel.countDocuments(query).exec(),
     ]);
 
@@ -107,7 +125,26 @@ export class QuestionsService {
     if (updateQuestionDto.courseId) {
       question.courseId = new Types.ObjectId(updateQuestionDto.courseId);
     }
-    return question.save();
+    if (updateQuestionDto.examId) {
+      question.examId = new Types.ObjectId(updateQuestionDto.examId);
+    }
+
+    const savedQuestion = await question.save();
+
+    // Update exam linkage if examId is provided/changed
+    if (updateQuestionDto.examId) {
+      // 1. Remove from all exams first to ensure clean state
+      await this.examModel.updateMany(
+        { questionIds: savedQuestion._id },
+        { $pull: { questionIds: savedQuestion._id } },
+      );
+      // 2. Add to the new exam
+      await this.examModel.findByIdAndUpdate(updateQuestionDto.examId, {
+        $addToSet: { questionIds: savedQuestion._id },
+      });
+    }
+
+    return savedQuestion;
   }
 
   async remove(id: string, user: any): Promise<{ deleted: boolean }> {
@@ -120,6 +157,11 @@ export class QuestionsService {
     ) {
       throw new ForbiddenException('You can only delete your own questions');
     }
+
+    await this.examModel.updateMany(
+      { questionIds: new Types.ObjectId(id) },
+      { $pull: { questionIds: new Types.ObjectId(id) } },
+    );
 
     await this.questionModel.findByIdAndDelete(id).exec();
     return { deleted: true };

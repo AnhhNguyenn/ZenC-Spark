@@ -59,17 +59,55 @@ export class ExamsService {
 
     const skip = (page - 1) * limit;
     const [data, total] = await Promise.all([
-      this.examModel.find(query).skip(skip).limit(limit).lean().exec(),
+      this.examModel
+        .find(query)
+        .populate('courseId', 'title')
+        .skip(skip)
+        .limit(limit)
+        .sort({ createdAt: -1 })
+        .lean()
+        .exec(),
       this.examModel.countDocuments(query).exec(),
     ]);
 
-    return { data, total, page, limit, totalPages: Math.ceil(total / limit) };
+    const mappedData = await Promise.all(data.map(async (exam: any) => {
+      const studentResult = await this.resultModel.findOne({
+        examId: exam._id,
+        studentId: user.userId
+      }).sort({ submittedAt: -1 }).exec();
+
+      let status = 'pending';
+      if (studentResult) {
+        status = studentResult.status === 'graded' ? 'completed' : 'in_progress';
+      }
+
+      return {
+        ...exam,
+        status,
+        totalQuestions: exam.questionIds?.length || 0,
+      };
+    }));
+
+    return { 
+      data: mappedData, 
+      total, 
+      page, 
+      limit, 
+      totalPages: Math.ceil(total / limit) 
+    };
   }
 
   async findOne(id: string): Promise<Exam> {
-    const exam = await this.examModel.findById(id).lean().exec();
+    const exam = await this.examModel
+      .findById(id)
+      .populate('courseId', 'title')
+      .lean()
+      .exec();
     if (!exam) throw new NotFoundException(`Exam #${id} not found`);
-    return exam;
+    return {
+      ...exam,
+      totalQuestions: exam.questionIds?.length || 0,
+    } as any;
   }
 
   async update(
@@ -108,7 +146,10 @@ export class ExamsService {
       throw new ForbiddenException('Exam is not published yet');
 
     const pastResults = await this.resultModel
-      .find({ examId: id, studentId: userId })
+      .find({ 
+        examId: new Types.ObjectId(id), 
+        studentId: new Types.ObjectId(userId) 
+      })
       .exec();
     const inProgress = pastResults.find((r) => r.status === 'in_progress');
     if (inProgress) return inProgress;
@@ -128,10 +169,16 @@ export class ExamsService {
 
   async getLiveExamData(id: string, userId: string) {
     const result = await this.resultModel
-      .findOne({ examId: id, studentId: userId, status: 'in_progress' })
+      .findOne({ 
+        examId: new Types.ObjectId(id), 
+        studentId: new Types.ObjectId(userId), 
+        status: 'in_progress' 
+      })
       .exec();
-    if (!result) throw new ForbiddenException('No active exam session');
-
+    
+    if (!result) {
+      throw new ForbiddenException('No active exam session');
+    }
     const exam = await this.examModel.findById(id).lean().exec();
     if (!exam) throw new NotFoundException('Exam not found');
 
@@ -165,22 +212,47 @@ export class ExamsService {
   }
 
   async getExamResult(id: string, userId: string): Promise<Result> {
+    console.log(`Fetching latest result for exam: ${id}, user: ${userId}`);
     const results = await this.resultModel
-      .find({ examId: id, studentId: userId, status: 'graded' })
+      .find({ 
+        examId: new Types.ObjectId(id), 
+        studentId: new Types.ObjectId(userId), 
+        status: 'graded' 
+      })
       .sort({ submittedAt: -1 })
+      .populate('examId', 'title totalScore duration')
       .lean()
       .exec();
 
     if (!results || results.length === 0) {
+      console.log(`No results found for exam ${id} and user ${userId}`);
       throw new NotFoundException('No graded result found for this exam');
     }
 
-    return results[0]; // Return the latest graded result
+    return results[0];
+  }
+
+  async getResultById(resultId: string, userId: string): Promise<Result> {
+    console.log(`Fetching specific result: ${resultId}, user: ${userId}`);
+    const result = await this.resultModel
+      .findOne({ 
+        _id: new Types.ObjectId(resultId), 
+        studentId: new Types.ObjectId(userId) 
+      })
+      .populate('examId', 'title totalScore duration')
+      .lean()
+      .exec();
+
+    if (!result) {
+      throw new NotFoundException('Result not found');
+    }
+
+    return result;
   }
 
   async getMyHistory(userId: string): Promise<any[]> {
     const results = await this.resultModel
-      .find({ studentId: userId, status: 'graded' })
+      .find({ studentId: new Types.ObjectId(userId), status: 'graded' })
       .populate('examId', 'title duration courseId')
       .sort({ submittedAt: -1 })
       .lean()
@@ -219,7 +291,11 @@ export class ExamsService {
     submitExamDto: SubmitExamDto,
   ): Promise<Result> {
     const result = await this.resultModel
-      .findOne({ examId: id, studentId: userId, status: 'in_progress' })
+      .findOne({ 
+        examId: new Types.ObjectId(id), 
+        studentId: new Types.ObjectId(userId), 
+        status: 'in_progress' 
+      })
       .exec();
     if (!result) throw new BadRequestException('No active exam session found');
 
@@ -233,7 +309,7 @@ export class ExamsService {
       this.logger.warn(`User ${userId} submitted exam ${id} late.`);
     }
 
-    return this.gradeAndSave(
+    return await this.gradeAndSave(
       exam,
       result,
       submitExamDto.answers,
@@ -261,21 +337,26 @@ export class ExamsService {
       const q = questions.find(
         (q) => q._id.toString() === ans.questionId.toString(),
       );
-      if (q && q.correctAnswer === ans.selectedAnswer) correctCount++;
+      const isCorrect = q && q.correctAnswer === ans.selectedAnswer;
+      if (isCorrect) correctCount++;
       return {
         questionId: new Types.ObjectId(ans.questionId),
         selectedAnswer: ans.selectedAnswer,
+        isCorrect: !!isCorrect,
       };
     });
 
     const percentage =
       totalQuestions > 0 ? (correctCount / totalQuestions) * 100 : 0;
+    
+    const finalScore = (percentage / 100) * (exam.totalScore || 10);
 
     result.answers = processedAnswers;
-    result.score = percentage; // simplistic scoring
+    result.score = finalScore;
     result.totalQuestions = totalQuestions;
     result.correctCount = correctCount;
     result.percentage = percentage;
+    result.totalScore = exam.totalScore || 10;
     result.timeTaken = timeTakenSec;
     result.status = 'graded';
     result.submitType = submitType;

@@ -14,7 +14,7 @@ export class SubmitExamDto {
   @Type(() => AnswerDto)
   answers: AnswerDto[];
 
-  @IsEnum(['manual', 'auto_timeout'])
+  @IsEnum(['manual', 'auto_timeout', 'cheating_detected', 'system_forced'])
   @IsNotEmpty()
   submitType: string;
 }

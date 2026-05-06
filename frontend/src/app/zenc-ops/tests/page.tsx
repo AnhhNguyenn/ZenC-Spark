@@ -36,7 +36,7 @@ export default function AdminQuestionsPage() {
     try {
       const [questionsRes, examsRes] = await Promise.all([
         api.get('/questions'),
-        api.get('/exams')
+        api.get('/exams?limit=1000')
       ]);
       setQuestions(questionsRes.data.data || []);
       setExams(examsRes.data.data || []);
@@ -59,11 +59,14 @@ export default function AdminQuestionsPage() {
 
   const openEditModal = (q: any) => {
     setEditingId(q._id);
+    const labels = ['A', 'B', 'C', 'D', 'E', 'F'];
+    const correctIdx = labels.indexOf(q.correctAnswer);
+    
     setFormData({
-      examId: q.examId?._id || '',
+      examId: q.examId?._id || q.examId || '',
       content: q.content,
-      options: q.options || ['', '', '', ''],
-      correctOption: q.correctOption || 0,
+      options: q.options?.map((o: any) => o.text) || ['', '', '', ''],
+      correctOption: correctIdx !== -1 ? correctIdx : 0,
       explanation: q.explanation || ''
     });
     setIsModalOpen(true);
@@ -73,12 +76,38 @@ export default function AdminQuestionsPage() {
     e.preventDefault();
     setSubmitting(true);
     try {
-      // Clean empty options if necessary
+      // 1. Find the selected exam to get its courseId
+      const selectedExam = exams.find(e => e._id === formData.examId);
+      if (!selectedExam) {
+        toast.error('Vui lòng chọn bài thi hợp lệ');
+        setSubmitting(false);
+        return;
+      }
+
+      // 2. Map options to { label, text } format
+      const labels = ['A', 'B', 'C', 'D', 'E', 'F'];
+      const formattedOptions = formData.options
+        .filter(opt => opt.trim() !== '')
+        .map((text, index) => ({
+          label: labels[index],
+          text: text
+        }));
+
+      // 3. Prepare payload
+      const payload = {
+        courseId: selectedExam.courseId?._id || selectedExam.courseId,
+        examId: formData.examId,
+        content: formData.content,
+        options: formattedOptions,
+        correctAnswer: labels[formData.correctOption],
+        explanation: formData.explanation
+      };
+
       if (editingId) {
-        await api.patch(`/questions/${editingId}`, formData);
+        await api.patch(`/questions/${editingId}`, payload);
         toast.success('Cập nhật câu hỏi thành công');
       } else {
-        await api.post('/questions', formData);
+        await api.post('/questions', payload);
         toast.success('Tạo câu hỏi thành công');
       }
       setIsModalOpen(false);
@@ -145,16 +174,20 @@ export default function AdminQuestionsPage() {
                 </div>
                 
                 <div className="space-y-3 pt-2">
-                  <Label className="font-semibold text-slate-700">Các đáp án</Label>
+                  <div className="flex items-center justify-between">
+                    <Label className="font-semibold text-slate-700">Các đáp án</Label>
+                    <span className="text-[10px] font-bold text-purple-600 uppercase tracking-wider bg-purple-50 px-2 py-0.5 rounded">Chọn 1 đáp án đúng</span>
+                  </div>
                   {formData.options.map((opt, index) => (
                     <div key={index} className="flex items-center space-x-3">
-                      <div className="flex items-center justify-center shrink-0">
+                      <div className="flex flex-col items-center justify-center shrink-0 space-y-1">
+                        <span className="text-[9px] font-bold text-slate-400 uppercase">Đúng</span>
                         <input 
                           type="radio" 
                           name="correctOption" 
                           checked={formData.correctOption === index}
                           onChange={() => setFormData({...formData, correctOption: index})}
-                          className="w-5 h-5 text-purple-600 border-slate-300 focus:ring-purple-600"
+                          className="w-5 h-5 text-purple-600 border-slate-300 focus:ring-purple-600 cursor-pointer"
                           required
                         />
                       </div>

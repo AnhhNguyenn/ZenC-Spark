@@ -17,6 +17,9 @@ export class Question extends Document {
   @Prop({ type: Types.ObjectId, ref: 'Course', required: true, index: true })
   courseId: Types.ObjectId;
 
+  @Prop({ type: Types.ObjectId, ref: 'Exam', index: true })
+  examId?: Types.ObjectId;
+
   @Prop({ type: Types.ObjectId, ref: 'User', required: true })
   teacherId: Types.ObjectId;
 

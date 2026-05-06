@@ -24,7 +24,11 @@ export class CreateExamDto {
 
   @IsNumber()
   @IsNotEmpty()
-  duration: number; // minutes
+  duration: number;
+
+  @IsNumber()
+  @IsOptional()
+  totalScore?: number; // minutes
 
   @IsOptional()
   @IsNumber()

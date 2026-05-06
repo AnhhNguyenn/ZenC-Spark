@@ -15,12 +15,15 @@ export class Exam extends Document {
   @Prop({
     type: [{ type: Types.ObjectId, ref: 'Question' }],
     required: true,
-    validate: [(v) => v.length > 0, 'Exam must have at least one question'],
+    default: [],
   })
   questionIds: Types.ObjectId[];
 
-  @Prop({ required: true })
+  @Prop({ default: 0 })
   duration: number; // in minutes
+
+  @Prop({ default: 10 })
+  totalScore: number;
 
   @Prop({ default: 1 })
   maxAttempts: number;

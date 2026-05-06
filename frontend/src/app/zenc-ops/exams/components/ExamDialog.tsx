@@ -81,20 +81,32 @@ export function ExamDialog({
               />
             </div>
             <div className="space-y-2">
-              <Label className="font-semibold text-slate-700">Trạng thái</Label>
-              <Select 
-                value={formData.status} 
-                onValueChange={(val) => setFormData({ ...formData, status: val || 'draft' })}
-              >
-                <SelectTrigger className="h-11 rounded-xl bg-slate-50/50 focus:bg-white border-slate-200">
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent className="rounded-xl">
-                  <SelectItem value="draft" className="rounded-lg">Bản nháp</SelectItem>
-                  <SelectItem value="published" className="rounded-lg">Xuất bản</SelectItem>
-                </SelectContent>
-              </Select>
+              <Label htmlFor="totalScore" className="font-semibold text-slate-700">Tổng điểm bài thi</Label>
+              <Input 
+                id="totalScore" 
+                type="number" 
+                min={1} 
+                className="h-11 rounded-xl bg-slate-50/50 focus:bg-white border-slate-200" 
+                value={formData.totalScore || 10} 
+                onChange={e => setFormData({ ...formData, totalScore: parseInt(e.target.value) || 0 })} 
+                required 
+              />
             </div>
+          </div>
+          <div className="space-y-2">
+            <Label className="font-semibold text-slate-700">Trạng thái</Label>
+            <Select 
+              value={formData.status} 
+              onValueChange={(val) => setFormData({ ...formData, status: val || 'draft' })}
+            >
+              <SelectTrigger className="h-11 rounded-xl bg-slate-50/50 focus:bg-white border-slate-200">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent className="rounded-xl">
+                <SelectItem value="draft" className="rounded-lg">Bản nháp</SelectItem>
+                <SelectItem value="published" className="rounded-lg">Xuất bản</SelectItem>
+              </SelectContent>
+            </Select>
           </div>
           <DialogFooter className="pt-4 flex sm:justify-end gap-2">
             <Button 

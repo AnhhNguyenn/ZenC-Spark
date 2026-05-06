@@ -50,7 +50,7 @@ export default function AdminSettingsPage() {
   const handleSave = async () => {
     setSaving(true);
     try {
-      const promises = Object.entries(settings).map(([key, value]) => 
+      const promises = Object.entries(settings).map(([key, value]) =>
         api.patch(`/settings/${key}`, { value })
       );
       await Promise.all(promises);
@@ -63,13 +63,13 @@ export default function AdminSettingsPage() {
   };
 
   return (
-    <PermissionProtect 
-      allowedPermissions={['ROLE_MANAGE']} 
+    <PermissionProtect
+      allowedPermissions={['ROLE_MANAGE']}
       fallback={<div className="p-8 text-center text-red-500 font-semibold">Access Denied.</div>}
     >
       <div className="space-y-6 animate-in fade-in duration-500">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight text-slate-800 uppercase">A8. Cài đặt hệ thống</h1>
+          <h1 className="text-2xl font-bold tracking-tight text-slate-800 uppercase">Cài đặt hệ thống</h1>
           <p className="text-muted-foreground mt-1 text-sm">Quản lý cấu hình toàn diện cho nền tảng ZenC-Spark.</p>
         </div>
 
@@ -86,36 +86,36 @@ export default function AdminSettingsPage() {
               <TabsContent value="general" className="space-y-4 max-w-md pt-2">
                 <div className="space-y-1.5">
                   <Label className="text-xs font-bold text-slate-600">Tên hệ thống</Label>
-                  <Input 
-                    className="h-10 rounded-xl border-slate-200 text-sm focus-visible:ring-purple-500" 
-                    value={settings.siteName} 
-                    onChange={e => setSettings({ ...settings, siteName: e.target.value })} 
+                  <Input
+                    className="h-10 rounded-xl border-slate-200 text-sm focus-visible:ring-purple-500"
+                    value={settings.siteName}
+                    onChange={e => setSettings({ ...settings, siteName: e.target.value })}
                   />
                 </div>
                 <div className="space-y-1.5">
                   <Label className="text-xs font-bold text-slate-600">Email liên hệ admin</Label>
-                  <Input 
-                    className="h-10 rounded-xl border-slate-200 text-sm focus-visible:ring-purple-500" 
+                  <Input
+                    className="h-10 rounded-xl border-slate-200 text-sm focus-visible:ring-purple-500"
                     type="email"
-                    value={settings.adminEmail} 
-                    onChange={e => setSettings({ ...settings, adminEmail: e.target.value })} 
+                    value={settings.adminEmail}
+                    onChange={e => setSettings({ ...settings, adminEmail: e.target.value })}
                   />
                 </div>
                 <div className="space-y-1.5">
                   <Label className="text-xs font-bold text-slate-600">Số điện thoại</Label>
-                  <Input 
-                    className="h-10 rounded-xl border-slate-200 text-sm focus-visible:ring-purple-500" 
-                    value={settings.phoneNumber} 
-                    onChange={e => setSettings({ ...settings, phoneNumber: e.target.value })} 
+                  <Input
+                    className="h-10 rounded-xl border-slate-200 text-sm focus-visible:ring-purple-500"
+                    value={settings.phoneNumber}
+                    onChange={e => setSettings({ ...settings, phoneNumber: e.target.value })}
                   />
                 </div>
                 <div className="space-y-1.5">
                   <Label className="text-xs font-bold text-slate-600">Số lượng bài thi mỗi trang</Label>
-                  <Input 
-                    className="h-10 rounded-xl border-slate-200 text-sm focus-visible:ring-purple-500" 
+                  <Input
+                    className="h-10 rounded-xl border-slate-200 text-sm focus-visible:ring-purple-500"
                     type="number"
-                    value={settings.itemsPerPage} 
-                    onChange={e => setSettings({ ...settings, itemsPerPage: parseInt(e.target.value) || 10 })} 
+                    value={settings.itemsPerPage}
+                    onChange={e => setSettings({ ...settings, itemsPerPage: parseInt(e.target.value) || 10 })}
                   />
                 </div>
               </TabsContent>
@@ -123,27 +123,27 @@ export default function AdminSettingsPage() {
               <TabsContent value="email" className="space-y-4 max-w-md pt-2">
                 <div className="space-y-1.5">
                   <Label className="text-xs font-bold text-slate-600">SMTP Host</Label>
-                  <Input 
-                    className="h-10 rounded-xl border-slate-200 text-sm focus-visible:ring-purple-500" 
-                    value={settings.mailHost} 
-                    onChange={e => setSettings({ ...settings, mailHost: e.target.value })} 
+                  <Input
+                    className="h-10 rounded-xl border-slate-200 text-sm focus-visible:ring-purple-500"
+                    value={settings.mailHost}
+                    onChange={e => setSettings({ ...settings, mailHost: e.target.value })}
                   />
                 </div>
                 <div className="space-y-1.5">
                   <Label className="text-xs font-bold text-slate-600">SMTP Port</Label>
-                  <Input 
-                    className="h-10 rounded-xl border-slate-200 text-sm focus-visible:ring-purple-500" 
+                  <Input
+                    className="h-10 rounded-xl border-slate-200 text-sm focus-visible:ring-purple-500"
                     type="number"
-                    value={settings.mailPort} 
-                    onChange={e => setSettings({ ...settings, mailPort: parseInt(e.target.value) || 587 })} 
+                    value={settings.mailPort}
+                    onChange={e => setSettings({ ...settings, mailPort: parseInt(e.target.value) || 587 })}
                   />
                 </div>
                 <div className="space-y-1.5">
                   <Label className="text-xs font-bold text-slate-600">SMTP Username</Label>
-                  <Input 
-                    className="h-10 rounded-xl border-slate-200 text-sm focus-visible:ring-purple-500" 
-                    value={settings.mailUser} 
-                    onChange={e => setSettings({ ...settings, mailUser: e.target.value })} 
+                  <Input
+                    className="h-10 rounded-xl border-slate-200 text-sm focus-visible:ring-purple-500"
+                    value={settings.mailUser}
+                    onChange={e => setSettings({ ...settings, mailUser: e.target.value })}
                   />
                 </div>
               </TabsContent>
@@ -151,20 +151,20 @@ export default function AdminSettingsPage() {
               <TabsContent value="security" className="space-y-4 max-w-md pt-2">
                 <div className="space-y-1.5">
                   <Label className="text-xs font-bold text-slate-600">Số lần đăng nhập sai tối đa</Label>
-                  <Input 
-                    className="h-10 rounded-xl border-slate-200 text-sm focus-visible:ring-purple-500" 
+                  <Input
+                    className="h-10 rounded-xl border-slate-200 text-sm focus-visible:ring-purple-500"
                     type="number"
-                    value={settings.maxLoginAttempts} 
-                    onChange={e => setSettings({ ...settings, maxLoginAttempts: parseInt(e.target.value) || 5 })} 
+                    value={settings.maxLoginAttempts}
+                    onChange={e => setSettings({ ...settings, maxLoginAttempts: parseInt(e.target.value) || 5 })}
                   />
                 </div>
                 <div className="space-y-1.5">
                   <Label className="text-xs font-bold text-slate-600">Hết hạn phiên đăng nhập (phút)</Label>
-                  <Input 
-                    className="h-10 rounded-xl border-slate-200 text-sm focus-visible:ring-purple-500" 
+                  <Input
+                    className="h-10 rounded-xl border-slate-200 text-sm focus-visible:ring-purple-500"
                     type="number"
-                    value={settings.sessionTimeout} 
-                    onChange={e => setSettings({ ...settings, sessionTimeout: parseInt(e.target.value) || 60 })} 
+                    value={settings.sessionTimeout}
+                    onChange={e => setSettings({ ...settings, sessionTimeout: parseInt(e.target.value) || 60 })}
                   />
                 </div>
               </TabsContent>
@@ -175,19 +175,19 @@ export default function AdminSettingsPage() {
                     <Label className="text-sm font-bold text-slate-700 block">Tự động sao lưu dữ liệu</Label>
                     <span className="text-xs text-slate-500">Thực hiện sao lưu vào 00:00 hàng ngày.</span>
                   </div>
-                  <Input 
+                  <Input
                     type="checkbox"
                     className="w-4 h-4 text-purple-600"
                     checked={settings.autoBackup}
-                    onChange={e => setSettings({ ...settings, autoBackup: e.target.checked })} 
+                    onChange={e => setSettings({ ...settings, autoBackup: e.target.checked })}
                   />
                 </div>
               </TabsContent>
 
               <div className="pt-6 border-t border-slate-100 mt-6 flex justify-start">
-                <Button 
-                  className="gap-2 bg-purple-600 hover:bg-purple-700 text-white rounded-xl shadow-md shadow-purple-600/20" 
-                  onClick={handleSave} 
+                <Button
+                  className="gap-2 bg-purple-600 hover:bg-purple-700 text-white rounded-xl shadow-md shadow-purple-600/20"
+                  onClick={handleSave}
                   disabled={saving}
                 >
                   <Save className="w-4 h-4" />

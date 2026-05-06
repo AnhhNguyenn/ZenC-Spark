@@ -26,6 +26,10 @@ export class CreateQuestionDto {
   @IsNotEmpty()
   courseId: string;
 
+  @IsOptional()
+  @IsMongoId()
+  examId?: string;
+
   @IsString()
   @IsNotEmpty()
   content: string;

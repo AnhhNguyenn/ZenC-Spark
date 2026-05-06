@@ -22,6 +22,7 @@ export class UsersService implements OnModuleInit {
     @InjectModel(Role.name) private roleModel: Model<Role>,
     @InjectModel(Result.name) private resultModel: Model<Result>,
     @InjectModel(Exam.name) private examModel: Model<Exam>,
+    @InjectModel(Notification.name) private notificationModel: Model<Notification>,
   ) {}
 
   async onModuleInit() {
@@ -176,31 +177,56 @@ export class UsersService implements OnModuleInit {
     const user = await this.userModel.findById(userId).select('-password').populate('roleId').lean().exec();
     if (!user) throw new NotFoundException('User not found');
 
+    const userObjectId = new Types.ObjectId(userId);
+
     // Aggregate stats
-    const [totalExams, totalUsers, recentResults] = await Promise.all([
-      this.examModel.countDocuments({ isPublished: true }).exec(),
+    const [totalDone, totalUsers, recentResults, notifications] = await Promise.all([
+      this.resultModel.countDocuments({ studentId: userObjectId, status: 'graded' }).exec(),
       this.userModel.countDocuments().exec(),
       this.resultModel
-        .find({ studentId: userId, status: 'graded' })
-        .populate('examId', 'title duration courseId')
+        .find({ studentId: userObjectId, status: 'graded' })
+        .populate('examId', 'title duration courseId subject')
         .sort({ submittedAt: -1 })
         .limit(5)
         .lean()
         .exec(),
+      this.notificationModel
+        .find({ 
+          $or: [
+            { userId: userObjectId },
+            { userId: { $exists: false } },
+            { userId: null }
+          ]
+        })
+        .sort({ createdAt: -1 })
+        .limit(5)
+        .lean()
+        .exec()
     ]);
 
+    // Calculate Average Score (10-point scale)
     const allResults = await this.resultModel
-      .find({ studentId: userId, status: 'graded' })
+      .find({ studentId: userObjectId, status: 'graded' })
+      .select('percentage')
       .lean()
       .exec();
 
-    const avgScore = allResults.length > 0
-      ? allResults.reduce((sum, r) => sum + (r.percentage || 0), 0) / allResults.length
+    const avgScore10 = allResults.length > 0
+      ? (allResults.reduce((sum, r) => sum + (r.percentage || 0), 0) / allResults.length) / 10
       : 0;
 
-    // Upcoming exams (published, with startTime in the future)
+    // Simple Rank Calculation (based on avg percentage of all users)
+    const allUsersScores = await this.resultModel.aggregate([
+      { $match: { status: 'graded' } },
+      { $group: { _id: '$studentId', avgPct: { $avg: '$percentage' } } },
+      { $sort: { avgPct: -1 } }
+    ]);
+
+    const userRank = allUsersScores.findIndex(s => s._id.toString() === userId) + 1;
+
+    // Upcoming exams
     const upcomingExam = await this.examModel
-      .findOne({ isPublished: true, startTime: { $gte: new Date() } })
+      .findOne({ isPublished: true, startTime: { $gt: new Date() } })
       .sort({ startTime: 1 })
       .lean()
       .exec();
@@ -208,13 +234,16 @@ export class UsersService implements OnModuleInit {
     return {
       data: {
         stats: {
-          totalExams,
-          avgScore: Math.round(avgScore * 10) / 10,
-          rank: 0,
+          totalExams: totalDone,
+          avgScore: Math.round(avgScore10 * 10) / 10,
+          rank: userRank || 0,
           totalUsers,
         },
-        recentResults,
-        notifications: [],
+        recentResults: recentResults.map(r => ({
+          ...r,
+          score: ((r.percentage || 0) / 10).toFixed(1)
+        })),
+        notifications,
         upcomingExam: upcomingExam || null,
       },
     };
