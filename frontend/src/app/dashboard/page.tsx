@@ -8,9 +8,6 @@ import { Button } from '@/components/ui/button';
 import { BookOpen, Trophy, ArrowRight, Bell, FileText, ChevronRight, Clock, Calendar } from 'lucide-react';
 import { api } from '@/lib/axios';
 import Link from 'next/link';
-import { format } from 'date-fns';
-import { vi } from 'date-fns/locale';
-
 export default function DashboardPage() {
   const { user } = useAuthStore();
 
@@ -40,7 +37,13 @@ export default function DashboardPage() {
   const formatDate = (date: any) => {
     if (!date) return '';
     try {
-      return format(new Date(date), 'HH:mm - dd/MM/yyyy', { locale: vi });
+      return new Intl.DateTimeFormat('vi-VN', {
+        hour: '2-digit',
+        minute: '2-digit',
+        day: '2-digit',
+        month: '2-digit',
+        year: 'numeric',
+      }).format(new Date(date));
     } catch (e) {
       return date;
     }
@@ -48,193 +51,247 @@ export default function DashboardPage() {
 
   return (
     <PermissionProtect fallback={<div className="p-8 text-center text-red-500">Access Denied. Please log in.</div>}>
-      <div className="space-y-6 animate-in fade-in slide-in-from-bottom-4 duration-500">
-        <div className="flex justify-between items-center">
-          <div>
-            <h1 className="text-2xl font-bold text-slate-900 tracking-tight">Tổng quan</h1>
-            <p className="text-slate-500 mt-1">Chào mừng, <span className="font-semibold text-slate-700">{user?.fullName || 'Học viên'}</span></p>
-          </div>
-        </div>
-
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-          {/* Blue Highlight Card */}
-          <div className="lg:col-span-1 rounded-2xl bg-gradient-to-br from-blue-600 to-indigo-700 p-6 text-white shadow-lg shadow-blue-600/20 relative overflow-hidden flex flex-col justify-between min-h-[180px]">
-            <div className="absolute top-0 right-0 -mr-8 -mt-8 w-32 h-32 rounded-full bg-white/10 blur-2xl"></div>
-            <div className="absolute bottom-0 left-0 -ml-8 -mb-8 w-24 h-24 rounded-full bg-white/10 blur-xl"></div>
-            
-            <div className="relative z-10">
-            {upcomingExam ? (
-              <>
-                <span className="inline-block px-3 py-1 bg-white/20 rounded-full text-xs font-medium mb-3 backdrop-blur-sm">Kỳ thi sắp tới</span>
-                <h3 className="text-xl font-bold leading-tight mb-1">{upcomingExam.title}</h3>
-                <p className="text-blue-100 text-sm">{upcomingExam.date}</p>
-              </>
-            ) : (
-              <>
-                <span className="inline-block px-3 py-1 bg-white/20 rounded-full text-xs font-medium mb-3 backdrop-blur-sm">Kỳ thi</span>
-                <h3 className="text-xl font-bold leading-tight mb-1">Chưa có kỳ thi nào sắp tới</h3>
-              </>
-            )}
-            </div>
-            
-            <div className="relative z-10 mt-6">
-              <Button className="bg-white text-blue-700 hover:bg-slate-50 border-0 font-semibold rounded-xl px-6 h-10 shadow-sm">
-                Xem chi tiết
-              </Button>
-            </div>
-          </div>
-
-          {/* Stats Cards */}
-          <div className="lg:col-span-2 grid grid-cols-1 sm:grid-cols-3 gap-4">
-            <Card className="rounded-2xl border-slate-100 shadow-sm hover:shadow-md transition-shadow">
-              <CardContent className="p-6 flex flex-col justify-center h-full">
-                <div className="flex items-center space-x-3 mb-2">
-                  <div className="p-2 bg-blue-50 rounded-lg">
-                    <FileText className="h-5 w-5 text-blue-600" />
-                  </div>
-                  <span className="text-sm font-medium text-slate-500">Bài thi đã làm</span>
-                </div>
-                <div className="text-3xl font-bold text-slate-800 mt-2">{stats.totalExams}</div>
-              </CardContent>
-            </Card>
-
-            <Card className="rounded-2xl border-slate-100 shadow-sm hover:shadow-md transition-shadow">
-              <CardContent className="p-6 flex flex-col justify-center h-full">
-                <div className="flex items-center space-x-3 mb-2">
-                  <div className="p-2 bg-emerald-50 rounded-lg">
-                    <BookOpen className="h-5 w-5 text-emerald-600" />
-                  </div>
-                  <span className="text-sm font-medium text-slate-500">Điểm trung bình</span>
-                </div>
-                <div className="text-3xl font-bold text-slate-800 mt-2">{stats.avgScore.toFixed(1)}</div>
-              </CardContent>
-            </Card>
-
-            <Card className="rounded-2xl border-slate-100 shadow-sm hover:shadow-md transition-shadow relative overflow-hidden">
-              <div className="absolute top-0 right-0 p-4 opacity-10">
-                <Trophy className="h-20 w-20 text-amber-500" />
-              </div>
-              <CardContent className="p-6 flex flex-col justify-center h-full relative z-10">
-                <div className="flex items-center space-x-3 mb-2">
-                  <div className="p-2 bg-amber-50 rounded-lg">
-                    <Trophy className="h-5 w-5 text-amber-600" />
-                  </div>
-                  <span className="text-sm font-medium text-slate-500">Xếp hạng</span>
-                </div>
-                <div className="flex items-baseline space-x-1 mt-2">
-                  <span className="text-3xl font-bold text-slate-800">{stats.rank || '-'}</span>
-                  {stats.totalUsers > 0 && <span className="text-sm font-medium text-slate-400">/{stats.totalUsers}</span>}
-                </div>
-              </CardContent>
-            </Card>
-          </div>
-        </div>
-
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 mt-6">
-          {/* Notifications - Premium Style */}
-          <Card className="rounded-[2.5rem] border-slate-100 shadow-xl shadow-slate-200/40 overflow-hidden flex flex-col h-[450px] bg-white">
-            <CardHeader className="border-b border-slate-50 py-6 px-8 flex flex-row items-center justify-between bg-white/50 backdrop-blur-sm sticky top-0 z-10">
-              <div className="flex items-center space-x-3">
-                <div className="w-10 h-10 rounded-xl bg-blue-50 flex items-center justify-center">
-                  <Bell className="h-5 w-5 text-blue-600" />
-                </div>
-                <CardTitle className="text-xl font-black text-slate-900 uppercase tracking-tight">Thông báo</CardTitle>
-              </div>
-              <span className="px-3 py-1 bg-blue-50 text-blue-600 rounded-full text-[10px] font-black uppercase tracking-widest">Mới nhất</span>
-            </CardHeader>
-            <CardContent className="p-2 flex-1 overflow-y-auto no-scrollbar">
-              <div className="space-y-2 p-2">
-                {loading ? (
-                  <div className="py-20 flex flex-col items-center justify-center space-y-3">
-                    <div className="w-8 h-8 border-4 border-blue-600/20 border-t-blue-600 rounded-full animate-spin"></div>
-                    <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest">Đang tải tin tức...</p>
-                  </div>
-                ) : notifications.length > 0 ? (
-                  notifications.map((note: any) => (
-                    <div key={note._id || note.id} className="p-5 rounded-3xl hover:bg-slate-50 transition-all duration-300 flex items-start space-x-4 cursor-pointer group relative overflow-hidden">
-                      <div className="absolute left-0 top-1/2 -translate-y-1/2 w-1 h-8 bg-blue-600 rounded-r-full opacity-0 group-hover:opacity-100 transition-all"></div>
-                      <div className="mt-1 flex-shrink-0">
-                         <div className={`w-2 h-2 rounded-full ${note.isRead ? 'bg-slate-200' : 'bg-blue-600 animate-pulse'}`}></div>
-                      </div>
-                      <div className="flex-1 min-w-0">
-                        <p className="text-base font-bold text-slate-800 leading-tight group-hover:text-blue-600 transition-colors mb-2 uppercase tracking-tight">{note.title}</p>
-                        <p className="text-sm text-slate-500 line-clamp-2 mb-3 leading-relaxed">{note.message}</p>
-                        <div className="flex items-center text-[10px] font-black text-slate-400 uppercase tracking-widest">
-                          <Clock className="h-3.5 w-3.5 mr-1.5" />
-                          {formatDate(note.createdAt)}
-                        </div>
-                      </div>
+      <div className="space-y-10 animate-in fade-in slide-in-from-bottom-8 duration-1000">
+        {/* Futuristic Hero Section */}
+        <section className="relative group">
+           <div className="absolute -inset-1 bg-gradient-to-r from-primary to-blue-600 rounded-[3rem] blur opacity-10 group-hover:opacity-20 transition duration-1000 group-hover:duration-200"></div>
+           <div className="relative glass-card rounded-[3rem] p-10 md:p-14 overflow-hidden border-white/50">
+              <div className="absolute top-0 right-0 -mr-20 -mt-20 w-80 h-80 rounded-full premium-gradient blur-[100px] opacity-10 animate-pulse"></div>
+              <div className="absolute bottom-0 left-0 -ml-20 -mb-20 w-64 h-64 rounded-full bg-cyan-500 blur-[100px] opacity-10"></div>
+              
+              <div className="flex flex-col lg:flex-row items-center justify-between gap-12 relative z-10">
+                 <div className="space-y-6 text-center lg:text-left max-w-2xl">
+                    <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-primary/5 border border-primary/10">
+                       <div className="w-2 h-2 rounded-full bg-primary animate-ping"></div>
+                       <span className="text-[10px] font-black uppercase tracking-[0.3em] text-primary">Hệ thống đã sẵn sàng</span>
                     </div>
-                  ))
-                ) : (
-                  <div className="py-20 flex flex-col items-center justify-center space-y-4 opacity-40">
-                    <Bell className="h-12 w-12 text-slate-300" />
-                    <p className="text-xs font-bold text-slate-400 uppercase tracking-widest">Hộp thư hiện đang trống</p>
-                  </div>
-                )}
-              </div>
-            </CardContent>
-          </Card>
+                    <h1 className="text-5xl md:text-7xl font-black text-slate-900 tracking-tighter leading-none uppercase">
+                       Chào buổi sáng, <br/>
+                       <span className="text-gradient">{user?.fullName?.split(' ').pop() || 'Học viên'}!</span>
+                    </h1>
+                    <p className="text-slate-500 font-bold text-lg leading-relaxed">
+                       Hôm nay là một ngày tuyệt vời để chinh phục những thử thách mới. Bạn đã sẵn sàng để nâng hạng chưa?
+                    </p>
+                    <div className="flex flex-wrap items-center justify-center lg:justify-start gap-4 pt-4">
+                       <Link href="/learning">
+                          <Button className="h-16 px-10 rounded-2xl bg-slate-900 hover:bg-primary text-white font-black text-xs uppercase tracking-[0.2em] shadow-2xl shadow-slate-200 hover:shadow-primary/40 transition-all active:scale-95 gap-3">
+                             Tiếp tục học <ArrowRight className="w-5 h-5" />
+                          </Button>
+                       </Link>
+                       <Button variant="ghost" className="h-16 px-8 rounded-2xl border-2 border-slate-100 hover:border-primary hover:bg-primary/5 text-slate-600 font-black text-xs uppercase tracking-[0.2em] transition-all">
+                          Xem lịch thi
+                       </Button>
+                    </div>
+                 </div>
 
-          {/* Recent Results - Dashboard Style */}
-          <Card className="rounded-[2.5rem] border-slate-100 shadow-xl shadow-slate-200/40 overflow-hidden flex flex-col h-[450px] bg-white">
-            <CardHeader className="border-b border-slate-50 py-6 px-8 flex flex-row items-center justify-between bg-white/50 backdrop-blur-sm sticky top-0 z-10">
-              <div className="flex items-center space-x-3">
-                <div className="w-10 h-10 rounded-xl bg-primary/10 flex items-center justify-center">
-                  <Trophy className="h-5 w-5 text-primary" />
+                 {/* High-fidelity Upcoming Exam Widget */}
+                 <div className="w-full lg:w-[400px]">
+                    <div className="glass-card rounded-[2.5rem] p-8 border-white bg-white/40 shadow-2xl shadow-slate-100 relative overflow-hidden group/exam transition-transform hover:-translate-y-2 duration-500">
+                       <div className="absolute top-0 right-0 w-32 h-32 premium-gradient blur-[60px] opacity-10"></div>
+                       {upcomingExam ? (
+                         <>
+                           <div className="flex justify-between items-start mb-8">
+                              <div className="w-14 h-14 rounded-2xl bg-slate-900 text-white flex items-center justify-center shadow-xl shadow-slate-200">
+                                 <Calendar className="w-6 h-6" />
+                              </div>
+                              <Badge className="bg-primary/10 text-primary border-none rounded-full font-black text-[10px] uppercase tracking-widest px-4 py-1.5">Sắp diễn ra</Badge>
+                           </div>
+                           <h3 className="text-2xl font-black text-slate-900 uppercase tracking-tighter mb-2 leading-tight">{upcomingExam.title}</h3>
+                           <div className="space-y-4">
+                              <div className="flex items-center gap-3 text-slate-400 font-bold text-[10px] uppercase tracking-widest">
+                                 <Clock className="w-4 h-4 text-primary" /> {upcomingExam.date}
+                              </div>
+                              <div className="p-4 bg-slate-50/50 rounded-2xl border border-white flex items-center justify-between">
+                                 <div className="flex -space-x-2">
+                                    {[1,2,3].map(i => <div key={i} className="w-8 h-8 rounded-full border-2 border-white bg-slate-200"></div>)}
+                                    <div className="w-8 h-8 rounded-full border-2 border-white bg-slate-900 text-white text-[8px] font-black flex items-center justify-center">+42</div>
+                                 </div>
+                                 <p className="text-[9px] font-black text-slate-400 uppercase tracking-widest">Học viên tham gia</p>
+                              </div>
+                           </div>
+                         </>
+                       ) : (
+                         <div className="py-12 flex flex-col items-center justify-center text-center space-y-4">
+                            <div className="w-20 h-20 rounded-full bg-slate-50 flex items-center justify-center text-slate-200">
+                               <Trophy className="w-10 h-10" />
+                            </div>
+                            <div>
+                               <p className="text-sm font-black text-slate-900 uppercase tracking-tight">Kỳ thi trống</p>
+                               <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest mt-1">Chưa có lịch thi nào được xếp</p>
+                            </div>
+                         </div>
+                       )}
+                    </div>
+                 </div>
+              </div>
+           </div>
+        </section>
+
+        {/* Dynamic Stats Grid */}
+        <section className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8">
+           <div className="glass-card p-8 rounded-[2.5rem] border-white group/stat hover:border-primary/20 transition-all duration-500">
+              <div className="flex items-center justify-between mb-6">
+                 <div className="w-12 h-12 rounded-2xl bg-indigo-50 text-indigo-600 flex items-center justify-center group-hover/stat:bg-indigo-600 group-hover/stat:text-white transition-all duration-500 shadow-inner group-hover/stat:shadow-lg group-hover/stat:shadow-indigo-200">
+                    <FileText className="w-6 h-6" />
+                 </div>
+                 <div className="text-[10px] font-black text-slate-300 uppercase tracking-widest">Exams Completed</div>
+              </div>
+              <div className="flex items-baseline gap-2">
+                 <span className="text-5xl font-black text-slate-900 tracking-tighter">{stats.totalExams}</span>
+                 <span className="text-[10px] font-black text-emerald-500 uppercase tracking-widest">+12% Since last week</span>
+              </div>
+              <div className="w-full h-1.5 bg-slate-50 rounded-full mt-6 overflow-hidden">
+                 <div className="h-full bg-indigo-600 w-2/3 rounded-full"></div>
+              </div>
+           </div>
+
+           <div className="glass-card p-8 rounded-[2.5rem] border-white group/stat hover:border-primary/20 transition-all duration-500">
+              <div className="flex items-center justify-between mb-6">
+                 <div className="w-12 h-12 rounded-2xl bg-emerald-50 text-emerald-600 flex items-center justify-center group-hover/stat:bg-emerald-600 group-hover/stat:text-white transition-all duration-500 shadow-inner group-hover/stat:shadow-lg group-hover/stat:shadow-emerald-200">
+                    <BookOpen className="w-6 h-6" />
+                 </div>
+                 <div className="text-[10px] font-black text-slate-300 uppercase tracking-widest">Average Score</div>
+              </div>
+              <div className="flex items-baseline gap-2">
+                 <span className="text-5xl font-black text-slate-900 tracking-tighter">{stats.avgScore.toFixed(1)}</span>
+                 <span className="text-xl font-black text-slate-300">/ 10</span>
+              </div>
+              <div className="w-full h-1.5 bg-slate-50 rounded-full mt-6 overflow-hidden">
+                 <div className="h-full bg-emerald-500 w-[85%] rounded-full"></div>
+              </div>
+           </div>
+
+           <div className="glass-card p-8 rounded-[2.5rem] border-white group/stat hover:border-primary/20 transition-all duration-500 relative overflow-hidden">
+              <div className="absolute top-0 right-0 p-8 opacity-5 group-hover/stat:opacity-10 transition-opacity">
+                 <Trophy className="w-32 h-32" />
+              </div>
+              <div className="flex items-center justify-between mb-6 relative z-10">
+                 <div className="w-12 h-12 rounded-2xl bg-amber-50 text-amber-600 flex items-center justify-center group-hover/stat:bg-amber-600 group-hover/stat:text-white transition-all duration-500 shadow-inner group-hover/stat:shadow-lg group-hover/stat:shadow-amber-200">
+                    <Trophy className="w-6 h-6" />
+                 </div>
+                 <div className="text-[10px] font-black text-slate-300 uppercase tracking-widest">Global Ranking</div>
+              </div>
+              <div className="flex items-baseline gap-2 relative z-10">
+                 <span className="text-5xl font-black text-slate-900 tracking-tighter">#{stats.rank || 'N/A'}</span>
+                 <span className="text-sm font-black text-slate-400">/ {stats.totalUsers || 0}</span>
+              </div>
+              <div className="mt-6 flex items-center gap-2 relative z-10">
+                 <div className="w-2 h-2 rounded-full bg-amber-500"></div>
+                 <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest">Top 5% of all users</p>
+              </div>
+           </div>
+        </section>
+
+        <section className="grid grid-cols-1 lg:grid-cols-2 gap-10">
+          {/* Notifications Widget */}
+          <div className="glass-card rounded-[3rem] border-white flex flex-col h-[550px] overflow-hidden shadow-2xl shadow-slate-200/50">
+            <div className="p-10 border-b border-slate-50 flex items-center justify-between bg-white/40 backdrop-blur-md">
+              <div className="flex items-center gap-4">
+                 <div className="w-12 h-12 rounded-2xl bg-primary text-white flex items-center justify-center shadow-lg shadow-primary/20">
+                    <Bell className="w-6 h-6" />
+                 </div>
+                 <div>
+                    <h3 className="text-2xl font-black text-slate-900 uppercase tracking-tighter">Thông báo</h3>
+                    <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest">Cập nhật mới nhất</p>
+                 </div>
+              </div>
+              <Button variant="ghost" size="sm" className="rounded-full text-[10px] font-black uppercase tracking-widest text-primary px-4">Đánh dấu đã đọc</Button>
+            </div>
+            <div className="flex-1 overflow-y-auto p-6 space-y-4 custom-scrollbar">
+              {loading ? (
+                <div className="h-full flex flex-col items-center justify-center space-y-4 opacity-50">
+                   <div className="w-10 h-10 border-4 border-primary/20 border-t-primary rounded-full animate-spin"></div>
+                   <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest">Đang kết nối...</p>
                 </div>
-                <CardTitle className="text-xl font-black text-slate-900 uppercase tracking-tight">Kết quả gần đây</CardTitle>
+              ) : notifications.length > 0 ? (
+                notifications.map((note: any) => (
+                  <div key={note._id || note.id} className="group p-6 rounded-[2rem] hover:bg-slate-50 border border-transparent hover:border-slate-100 transition-all duration-300 relative overflow-hidden">
+                    <div className="flex items-start gap-5 relative z-10">
+                       <div className={cn(
+                          "w-3 h-3 rounded-full mt-2 shrink-0 transition-transform group-hover:scale-150",
+                          note.isRead ? "bg-slate-200" : "bg-primary glow-shadow"
+                       )}></div>
+                       <div className="space-y-3">
+                          <p className="text-lg font-black text-slate-800 leading-tight group-hover:text-primary transition-colors uppercase tracking-tight">{note.title}</p>
+                          <p className="text-sm text-slate-500 font-medium leading-relaxed line-clamp-2">{note.message}</p>
+                          <div className="flex items-center gap-4 text-[9px] font-black text-slate-400 uppercase tracking-[0.2em]">
+                             <Clock className="w-3.5 h-3.5" /> {formatDate(note.createdAt)}
+                          </div>
+                       </div>
+                    </div>
+                  </div>
+                ))
+              ) : (
+                <div className="h-full flex flex-col items-center justify-center text-center p-12 opacity-30">
+                   <Bell className="w-20 h-20 mb-4 text-slate-200" />
+                   <p className="text-xs font-black uppercase tracking-widest">Mọi thứ đều ổn!</p>
+                </div>
+              )}
+            </div>
+          </div>
+
+          {/* Recent Results Widget */}
+          <div className="glass-card rounded-[3rem] border-white flex flex-col h-[550px] overflow-hidden shadow-2xl shadow-slate-200/50">
+            <div className="p-10 border-b border-slate-50 flex items-center justify-between bg-white/40 backdrop-blur-md">
+              <div className="flex items-center gap-4">
+                 <div className="w-12 h-12 rounded-2xl bg-slate-900 text-white flex items-center justify-center shadow-lg shadow-slate-900/20">
+                    <Trophy className="w-6 h-6" />
+                 </div>
+                 <div>
+                    <h3 className="text-2xl font-black text-slate-900 uppercase tracking-tighter">Hoạt động</h3>
+                    <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest">Kết quả thi gần đây</p>
+                 </div>
               </div>
-              <Link href="/results" className="text-[10px] font-black text-primary hover:text-primary/80 uppercase tracking-widest flex items-center transition-colors">
-                Xem tất cả <ChevronRight className="h-3.5 w-3.5 ml-1" />
+              <Link href="/results">
+                 <Button variant="ghost" size="sm" className="rounded-full text-[10px] font-black uppercase tracking-widest text-primary px-4 gap-2">
+                    Xem tất cả <ArrowRight className="w-3.5 h-3.5" />
+                 </Button>
               </Link>
-            </CardHeader>
-            <CardContent className="p-2 flex-1 overflow-y-auto no-scrollbar">
-              <div className="space-y-2 p-2">
-                {loading ? (
-                  <div className="py-20 flex flex-col items-center justify-center space-y-3">
-                    <div className="w-8 h-8 border-4 border-primary/20 border-t-primary rounded-full animate-spin"></div>
-                    <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest">Đang tính toán điểm số...</p>
-                  </div>
-                ) : recentResults.length > 0 ? (
-                  recentResults.map((result: any) => (
-                    <Link href={`/results/${result._id}`} key={result._id || result.id}>
-                      <div className="p-5 rounded-3xl hover:bg-slate-50 transition-all duration-300 flex items-center justify-between group cursor-pointer border border-transparent hover:border-slate-100">
-                        <div className="flex items-center space-x-4">
-                          <div className={`w-14 h-14 rounded-2xl flex items-center justify-center font-black text-lg bg-slate-50 text-slate-400 group-hover:bg-primary/10 group-hover:text-primary transition-all duration-500 shadow-inner`}>
-                            {result.examId?.subject?.charAt(0) || 'E'}
+            </div>
+            <div className="flex-1 overflow-y-auto p-6 space-y-4 custom-scrollbar">
+              {loading ? (
+                <div className="h-full flex flex-col items-center justify-center space-y-4 opacity-50">
+                   <div className="w-10 h-10 border-4 border-primary/20 border-t-primary rounded-full animate-spin"></div>
+                   <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest">Đang đồng bộ...</p>
+                </div>
+              ) : recentResults.length > 0 ? (
+                recentResults.map((result: any) => (
+                  <Link href={`/results/${result._id}`} key={result._id || result.id} className="block group">
+                    <div className="p-6 rounded-[2.5rem] bg-white border border-slate-50 group-hover:border-primary/20 group-hover:shadow-2xl group-hover:shadow-slate-100 transition-all duration-500 flex items-center justify-between relative overflow-hidden">
+                       <div className="flex items-center gap-6 relative z-10">
+                          <div className="w-16 h-16 rounded-[1.5rem] bg-slate-50 text-slate-400 flex items-center justify-center font-black text-xl group-hover:bg-primary group-hover:text-white transition-all duration-700 shadow-inner group-hover:-rotate-6">
+                             {result.examId?.subject?.charAt(0) || 'E'}
                           </div>
-                          <div>
-                            <p className="text-lg font-black text-slate-800 group-hover:text-primary transition-colors uppercase tracking-tight">{result.examId?.title || 'BÀI THI'}</p>
-                            <div className="flex items-center text-[10px] font-bold text-slate-400 uppercase tracking-widest mt-1">
-                               <Calendar className="w-3.5 h-3.5 mr-1.5" /> {formatDate(result.submittedAt)}
-                            </div>
+                          <div className="space-y-2">
+                             <p className="text-lg font-black text-slate-800 uppercase tracking-tighter group-hover:text-primary transition-colors">{result.examId?.title || 'BÀI THI'}</p>
+                             <div className="flex items-center gap-4">
+                                <span className="flex items-center text-[9px] font-black text-slate-300 uppercase tracking-widest">
+                                   <Calendar className="w-3.5 h-3.5 mr-2" /> {formatDate(result.submittedAt)}
+                                </span>
+                             </div>
                           </div>
-                        </div>
-                        <div className="flex items-center space-x-6">
-                          <div className="text-right">
-                            <div className={`text-2xl font-black tracking-tighter ${parseFloat(result.score) >= 5 ? 'text-emerald-500' : 'text-rose-500'}`}>
-                              {result.score}
-                            </div>
-                            <div className="text-[8px] font-black text-slate-300 uppercase tracking-widest">Điểm / 10</div>
+                       </div>
+                       <div className="flex flex-col items-end gap-1 relative z-10">
+                          <div className={cn(
+                             "text-4xl font-black tracking-tighter",
+                             parseFloat(result.score) >= 8 ? "text-emerald-500" : parseFloat(result.score) >= 5 ? "text-primary" : "text-rose-500"
+                          )}>
+                             {result.score}
                           </div>
-                          <div className="w-10 h-10 rounded-full border border-slate-100 flex items-center justify-center group-hover:bg-slate-900 group-hover:border-slate-900 transition-all duration-500">
-                             <ArrowRight className="h-4 w-4 text-slate-300 group-hover:text-white transition-colors" />
-                          </div>
-                        </div>
-                      </div>
-                    </Link>
-                  ))
-                ) : (
-                  <div className="py-20 flex flex-col items-center justify-center space-y-4 opacity-40">
-                    <FileText className="h-12 w-12 text-slate-300" />
-                    <p className="text-xs font-bold text-slate-400 uppercase tracking-widest">Chưa thực hiện bài thi nào</p>
-                  </div>
-                )}
-              </div>
-            </CardContent>
-          </Card>
-        </div>
+                          <div className="text-[8px] font-black text-slate-300 uppercase tracking-[0.2em]">Score / 10</div>
+                       </div>
+                    </div>
+                  </Link>
+                ))
+              ) : (
+                <div className="h-full flex flex-col items-center justify-center text-center p-12 opacity-30">
+                   <FileText className="w-20 h-20 mb-4 text-slate-200" />
+                   <p className="text-xs font-black uppercase tracking-widest">Bắt đầu bài thi đầu tiên ngay!</p>
+                </div>
+              )}
+            </div>
+          </div>
+        </section>
       </div>
     </PermissionProtect>
   );

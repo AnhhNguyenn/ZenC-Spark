@@ -5,6 +5,8 @@ import { Role, RoleSchema } from '../roles/schemas/role.schema';
 import { Result, ResultSchema } from '../results/schemas/result.schema';
 import { Exam, ExamSchema } from '../exams/schemas/exam.schema';
 import { Notification, NotificationSchema } from '../notifications/schemas/notification.schema';
+import { UsersController } from './users.controller';
+import { UsersService } from './users.service';
 
 @Module({
   imports: [

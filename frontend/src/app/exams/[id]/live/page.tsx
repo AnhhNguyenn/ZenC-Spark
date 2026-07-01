@@ -246,107 +246,110 @@ export default function LiveExamPage() {
   const currentQ = questions[currentIndex];
 
   return (
-    <PermissionProtect fallback={<div className="p-8 text-center text-red-500">Access Denied</div>}>
-      <div className="min-h-screen bg-slate-50/30">
-        {/* Header - Fixed & Premium */}
-        <div className="w-full border-b border-slate-100 bg-white/80 backdrop-blur-xl py-5 px-6 md:px-12 flex justify-center sticky top-0 z-50 shadow-sm">
+      <div className="min-h-screen bg-[#fcfdfe] selection:bg-primary/10">
+        {/* Futuristic Immersive Header */}
+        <header className="w-full border-b border-slate-100 bg-white/70 backdrop-blur-3xl py-6 px-6 md:px-16 flex justify-center sticky top-0 z-50 transition-all duration-500">
           <div className="w-full max-w-7xl flex items-center justify-between">
-            <div className="flex items-center space-x-4">
-              <div className="w-10 h-10 rounded-xl bg-primary flex items-center justify-center text-white shadow-lg shadow-primary/20">
-                <FileText className="w-5 h-5" />
+            <div className="flex items-center gap-6 group">
+              <div className="w-14 h-14 rounded-2xl bg-slate-900 text-white flex items-center justify-center shadow-2xl shadow-slate-200 group-hover:rotate-6 transition-transform duration-500">
+                <FileText className="w-6 h-6" />
               </div>
-              <div>
-                <h1 className="text-lg md:text-xl font-black text-slate-900 tracking-tight leading-none mb-1">{exam.title}</h1>
-                <div className="flex items-center text-[10px] font-bold text-slate-400 uppercase tracking-widest">
-                   Đang làm bài • {questions.length} Câu hỏi
+              <div className="space-y-1">
+                <h1 className="text-xl md:text-2xl font-black text-slate-900 tracking-tighter uppercase leading-none">{exam.title}</h1>
+                <div className="flex items-center gap-4">
+                   <div className="flex items-center text-[10px] font-black text-primary uppercase tracking-[0.2em] bg-primary/5 px-3 py-1 rounded-full border border-primary/10">
+                      LIVE EXAM • {questions.length} CÂU HỎI
+                   </div>
                 </div>
               </div>
             </div>
             
-            <div className={`flex items-center px-6 py-3 rounded-2xl border-2 transition-all duration-300
-              ${timeLeft < 300 ? 'bg-red-50 border-red-200 animate-pulse' : 'bg-slate-50 border-slate-100'}
-            `}>
-              <Clock className={`w-5 h-5 mr-3 ${timeLeft < 300 ? 'text-red-500' : 'text-slate-400'}`} />
-              <span className={`font-mono font-black text-xl tracking-tighter ${timeLeft < 300 ? 'text-red-600' : 'text-slate-800'}`}>
-                {formatTime(timeLeft)}
-              </span>
+            <div className="flex items-center gap-4">
+               <div className={`flex items-center px-8 py-4 rounded-[1.5rem] border-2 shadow-2xl transition-all duration-700
+                 ${timeLeft < 300 
+                   ? 'bg-rose-50 border-rose-200 shadow-rose-100/50 animate-pulse' 
+                   : 'bg-white border-slate-100 shadow-slate-100/50'}
+               `}>
+                 <Clock className={`w-6 h-6 mr-4 ${timeLeft < 300 ? 'text-rose-500' : 'text-primary'}`} />
+                 <span className={`font-mono font-black text-2xl md:text-3xl tracking-tighter ${timeLeft < 300 ? 'text-rose-600' : 'text-slate-900'}`}>
+                   {formatTime(timeLeft)}
+                 </span>
+               </div>
             </div>
           </div>
-        </div>
+        </header>
 
-        <div className="w-full max-w-7xl mx-auto px-4 md:px-12 py-6 md:py-10 flex flex-col lg:flex-row gap-8 items-start">
+        <main className="w-full max-w-7xl mx-auto px-6 md:px-16 py-10 md:py-16 flex flex-col lg:flex-row gap-12 items-start">
           
-          {/* Main Question Area */}
-          <div className="flex-1 w-full space-y-6 bg-white p-6 md:p-10 rounded-[2.5rem] border border-slate-100 shadow-xl shadow-slate-200/50 relative overflow-hidden">
-            <div className="absolute top-0 left-0 w-full h-2 bg-gradient-to-r from-primary/20 via-primary to-primary/20"></div>
+          {/* High-Fidelity Question Card */}
+          <div className="flex-1 w-full space-y-10 glass-card p-10 md:p-16 rounded-[4rem] border-white/50 relative overflow-hidden shadow-[0_40px_100px_-20px_rgba(0,0,0,0.05)]">
+            <div className="absolute top-0 left-0 w-full h-3 premium-gradient opacity-80"></div>
+            <div className="absolute top-0 right-0 w-64 h-64 premium-gradient blur-[120px] opacity-5"></div>
             
-            <div className="flex justify-between items-center border-b border-slate-50 pb-6 mb-2">
-              <div>
-                <span className="text-xs font-black text-primary uppercase tracking-[0.2em] mb-1 block">Đang thực hiện</span>
-                <h2 className="text-2xl font-black text-slate-900">Câu {currentIndex + 1} <span className="text-slate-300 mx-2 font-light">/</span> {questions.length}</h2>
+            <div className="flex flex-col md:flex-row md:items-center justify-between gap-6 border-b border-slate-50 pb-10 relative z-10">
+              <div className="space-y-2">
+                <span className="text-[10px] font-black text-primary uppercase tracking-[0.4em] mb-1 block">Question Phase</span>
+                <h2 className="text-4xl font-black text-slate-900 tracking-tighter">
+                   CÂU {currentIndex + 1} <span className="text-slate-200 mx-2 font-light">/</span> {questions.length}
+                </h2>
               </div>
-              <div className="hidden md:flex flex-col items-end">
-                <span className="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-1">Tiến độ</span>
-                <div className="w-32 h-2 bg-slate-100 rounded-full overflow-hidden">
+              <div className="flex flex-col items-start md:items-end gap-3">
+                <span className="text-[10px] font-black text-slate-400 uppercase tracking-[0.3em]">Overall Completion</span>
+                <div className="w-48 h-3 bg-slate-50 rounded-full overflow-hidden border border-slate-100 p-0.5">
                   <div 
-                    className="h-full bg-primary transition-all duration-700 ease-out"
+                    className="h-full premium-gradient rounded-full shadow-[0_0_10px_rgba(79,70,229,0.4)] transition-all duration-1000 ease-out"
                     style={{ width: `${((currentIndex + 1) / questions.length) * 100}%` }}
                   ></div>
                 </div>
               </div>
             </div>
 
-            <div className="space-y-8 py-4 animate-in slide-in-from-right-8 fade-in duration-500">
-              <h3 className="text-xl md:text-2xl font-bold text-slate-800 leading-snug">
+            <div className="space-y-12 py-6 animate-in slide-in-from-bottom-8 fade-in duration-700 relative z-10">
+              <h3 className="text-2xl md:text-3xl font-black text-slate-800 leading-[1.2] tracking-tight">
                 {currentQ.content}
               </h3>
               
               {currentQ.imageUrl && (
-                <div className="relative group overflow-hidden rounded-3xl border-4 border-slate-50 shadow-inner">
-                  <img src={currentQ.imageUrl} alt="Question media" className="max-h-80 w-full object-contain bg-slate-50 transition-transform duration-700 group-hover:scale-105" />
+                <div className="relative group overflow-hidden rounded-[3rem] border-8 border-slate-50/50 shadow-2xl transition-transform duration-700 hover:scale-[1.01]">
+                   <div className="absolute inset-0 bg-gradient-to-t from-slate-900/20 to-transparent opacity-0 group-hover:opacity-100 transition-opacity"></div>
+                   <img src={currentQ.imageUrl} alt="Exam context" className="max-h-[450px] w-full object-contain bg-white" />
                 </div>
               )}
               
               <RadioGroup 
                 value={answers[currentQ._id] || ''} 
                 onValueChange={(val) => handleAnswerSelect(currentQ._id, val)}
-                className="grid grid-cols-1 gap-4"
+                className="grid grid-cols-1 gap-6"
               >
                 {currentQ.options.map((opt: any) => {
                   const isSelected = answers[currentQ._id] === opt.label;
                   return (
                     <div 
                       key={opt.label} 
-                      className={`group flex items-center space-x-4 p-5 md:p-6 rounded-2xl border-2 transition-all duration-300 cursor-pointer relative overflow-hidden
-                        ${isSelected 
-                          ? 'border-primary bg-primary/[0.03] shadow-lg shadow-primary/5 -translate-y-1' 
-                          : 'border-slate-100 hover:border-primary/30 hover:bg-slate-50 hover:-translate-y-0.5'}
-                      `}
+                      className={cn(
+                        "group flex items-center space-x-6 p-6 md:p-8 rounded-[2.5rem] border-4 transition-all duration-500 cursor-pointer relative overflow-hidden",
+                        isSelected 
+                          ? "border-primary bg-primary/5 shadow-[0_20px_50px_-15px_rgba(79,70,229,0.2)] -translate-y-2" 
+                          : "border-slate-50 bg-slate-50/30 hover:border-primary/20 hover:bg-white hover:-translate-y-1"
+                      )}
                       onClick={() => handleAnswerSelect(currentQ._id, opt.label)}
                     >
-                      {isSelected && (
-                        <div className="absolute left-0 top-0 h-full w-1.5 bg-primary animate-in slide-in-from-left duration-300"></div>
-                      )}
-                      
-                      <div className={`w-10 h-10 rounded-xl flex items-center justify-center font-black text-lg transition-all duration-300
-                        ${isSelected ? 'bg-primary text-white scale-110' : 'bg-slate-100 text-slate-500 group-hover:bg-primary/10 group-hover:text-primary'}
-                      `}>
+                      <div className={cn(
+                        "w-14 h-14 rounded-2xl flex items-center justify-center font-black text-2xl transition-all duration-500 shadow-sm",
+                        isSelected ? "bg-slate-900 text-white scale-110 rotate-6" : "bg-white text-slate-400 group-hover:bg-primary/10 group-hover:text-primary"
+                      )}>
                         {opt.label}
                       </div>
                       
-                      <RadioGroupItem 
-                        value={opt.label} 
-                        id={`${currentQ._id}-${opt.label}`} 
-                        className="hidden" 
-                      />
+                      <RadioGroupItem value={opt.label} id={`${currentQ._id}-${opt.label}`} className="hidden" />
                       
-                      <Label htmlFor={`${currentQ._id}-${opt.label}`} className="font-bold cursor-pointer flex-1 text-base md:text-lg text-slate-700 transition-colors group-hover:text-slate-900">
+                      <Label htmlFor={`${currentQ._id}-${opt.label}`} className="font-black cursor-pointer flex-1 text-lg md:text-xl text-slate-700 transition-colors group-hover:text-slate-900 leading-tight">
                         {opt.text}
                       </Label>
 
                       {isSelected && (
-                         <div className="w-6 h-6 rounded-full bg-primary flex items-center justify-center animate-in zoom-in duration-300">
-                            <svg className="w-4 h-4 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                         <div className="w-10 h-10 rounded-full premium-gradient flex items-center justify-center animate-in zoom-in spin-in-90 duration-500 shadow-xl shadow-primary/40">
+                            <svg className="w-6 h-6 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={4} d="M5 13l4 4L19 7" />
                             </svg>
                          </div>
@@ -357,48 +360,51 @@ export default function LiveExamPage() {
               </RadioGroup>
             </div>
 
-            <div className="flex flex-col sm:flex-row justify-between items-center gap-4 pt-10 border-t border-slate-50 mt-10">
-              <div className="flex gap-4 w-full sm:w-auto">
+            <div className="flex flex-col sm:flex-row justify-between items-center gap-8 pt-16 border-t border-slate-50 mt-16 relative z-10">
+              <div className="flex gap-6 w-full sm:w-auto">
                 <Button 
-                  variant="outline" 
+                  variant="ghost" 
                   onClick={() => setCurrentIndex(prev => Math.max(0, prev - 1))}
                   disabled={currentIndex === 0}
-                  className="flex-1 sm:flex-none h-14 px-8 rounded-2xl font-black text-slate-600 border-slate-200 hover:bg-slate-50 hover:border-slate-300 transition-all active:scale-95 disabled:opacity-30"
+                  className="flex-1 sm:flex-none h-20 px-12 rounded-3xl font-black text-slate-400 hover:bg-slate-50 hover:text-slate-900 transition-all active:scale-90 disabled:opacity-20 uppercase tracking-widest text-[10px]"
                 >
-                  <ChevronLeft className="w-5 h-5 mr-2"/> QUAY LẠI
+                  <ChevronLeft className="w-6 h-6 mr-3"/> Previous
                 </Button>
                 <Button 
-                  variant="outline"
                   onClick={() => setCurrentIndex(prev => Math.min(questions.length - 1, prev + 1))}
                   disabled={currentIndex === questions.length - 1}
-                  className="flex-1 sm:flex-none h-14 px-8 rounded-2xl font-black text-primary border-primary/20 hover:bg-primary/5 transition-all active:scale-95 disabled:opacity-30"
+                  className="flex-1 sm:flex-none h-20 px-12 rounded-3xl font-black text-primary bg-primary/5 hover:bg-primary/10 transition-all active:scale-95 disabled:opacity-20 uppercase tracking-widest text-[10px] border border-primary/10"
                 >
-                  TIẾP THEO <ChevronRight className="w-5 h-5 ml-2"/>
+                  Next Question <ChevronRight className="w-6 h-6 ml-3"/>
                 </Button>
               </div>
               
               <Button 
-                className="w-full sm:w-auto h-14 px-12 rounded-2xl bg-slate-900 hover:bg-black text-white font-black text-lg shadow-xl shadow-slate-200 transition-all active:scale-95 flex items-center justify-center gap-2"
+                className="w-full sm:w-auto h-20 px-16 rounded-[1.5rem] bg-slate-900 hover:bg-emerald-600 text-white font-black text-sm uppercase tracking-[0.3em] shadow-[0_30px_60px_-15px_rgba(15,23,42,0.3)] hover:shadow-emerald-200 transition-all duration-500 active:scale-95 flex items-center justify-center gap-4"
                 onClick={() => handleSubmit('manual')}
                 disabled={submitting}
               >
                 {submitting ? (
-                  <div className="flex items-center gap-2">
-                    <div className="w-5 h-5 border-2 border-white/30 border-t-white rounded-full animate-spin"></div>
-                    ĐANG NỘP...
+                  <div className="flex items-center gap-4">
+                    <div className="w-6 h-6 border-4 border-white/30 border-t-white rounded-full animate-spin"></div>
+                    PROCESSING...
                   </div>
                 ) : (
-                  <>HOÀN THÀNH BÀI THI</>
+                  <>FINISH EXAM <Trophy className="w-5 h-5" /></>
                 )}
               </Button>
             </div>
           </div>
 
-          {/* Sidebar Area */}
-          <div className="w-full lg:w-[360px] shrink-0 space-y-6">
-            <div className="bg-white p-8 rounded-[2.5rem] border border-slate-100 shadow-xl shadow-slate-200/50 sticky top-32">
-              <h3 className="font-black text-slate-900 text-lg mb-8 border-b border-slate-50 pb-6 uppercase tracking-widest">Bảng câu hỏi</h3>
-              <div className="grid grid-cols-5 gap-3">
+          {/* Premium Question Navigator */}
+          <aside className="w-full lg:w-[400px] shrink-0 space-y-8 sticky top-40">
+            <div className="glass-card p-10 rounded-[3rem] border-white/50 shadow-2xl shadow-slate-100">
+              <div className="flex items-center justify-between mb-10 pb-6 border-b border-slate-50">
+                 <h3 className="font-black text-slate-900 text-lg uppercase tracking-[0.2em]">Navigator</h3>
+                 <Badge className="bg-slate-100 text-slate-400 font-black text-[9px] px-3">{questions.length} TOTAL</Badge>
+              </div>
+              
+              <div className="grid grid-cols-4 gap-4">
                 {questions.map((q, i) => {
                   const hasAnswered = !!answers[q._id];
                   const isActive = currentIndex === i;
@@ -406,138 +412,153 @@ export default function LiveExamPage() {
                     <button
                       key={q._id}
                       onClick={() => setCurrentIndex(i)}
-                      className={`
-                        w-full aspect-square rounded-xl flex items-center justify-center font-black text-sm transition-all duration-300 active:scale-90
-                        ${isActive 
-                          ? 'bg-primary text-white shadow-lg shadow-primary/30 ring-4 ring-primary/10' 
+                      className={cn(
+                        "w-full aspect-square rounded-2xl flex items-center justify-center font-black text-base transition-all duration-500 relative group/nav",
+                        isActive 
+                          ? "bg-slate-900 text-white shadow-2xl shadow-slate-300 scale-110 z-10" 
                           : hasAnswered 
-                            ? 'bg-primary/10 text-primary border-2 border-primary/20' 
-                            : 'bg-slate-50 border-2 border-slate-100 text-slate-400 hover:border-primary/30 hover:bg-slate-100 hover:text-slate-600'}
-                      `}
+                            ? "bg-primary/5 text-primary border-2 border-primary/20 hover:bg-primary/10" 
+                            : "bg-slate-50 border-2 border-slate-100 text-slate-300 hover:border-slate-300 hover:text-slate-600"
+                      )}
                     >
                       {i + 1}
+                      {hasAnswered && !isActive && <div className="absolute top-1 right-1 w-2 h-2 rounded-full bg-primary animate-pulse"></div>}
                     </button>
                   );
                 })}
               </div>
               
-              <div className="mt-10 pt-8 border-t border-slate-50 space-y-4">
-                <div className="flex items-center text-sm font-bold text-slate-500">
-                  <div className="w-4 h-4 rounded-md bg-primary/20 border-2 border-primary/30 mr-3"></div>
-                  Đã hoàn thành
+              <div className="mt-12 pt-10 border-t border-slate-50 space-y-6">
+                <div className="flex items-center gap-4 text-[10px] font-black text-slate-400 uppercase tracking-widest group">
+                  <div className="w-6 h-6 rounded-lg bg-primary/20 border-2 border-primary/30 group-hover:scale-125 transition-transform"></div>
+                  Answered
                 </div>
-                <div className="flex items-center text-sm font-bold text-slate-500">
-                  <div className="w-4 h-4 rounded-md bg-slate-50 border-2 border-slate-100 mr-3"></div>
-                  Chưa thực hiện
+                <div className="flex items-center gap-4 text-[10px] font-black text-slate-400 uppercase tracking-widest group">
+                  <div className="w-6 h-6 rounded-lg bg-slate-50 border-2 border-slate-100 group-hover:scale-125 transition-transform"></div>
+                  Remaining
                 </div>
-                <div className="flex items-center text-sm font-bold text-slate-500">
-                  <div className="w-4 h-4 rounded-md bg-primary mr-3 shadow-md shadow-primary/20 flex items-center justify-center">
+                <div className="flex items-center gap-4 text-[10px] font-black text-slate-400 uppercase tracking-widest group">
+                  <div className="w-6 h-6 rounded-lg bg-slate-900 flex items-center justify-center group-hover:scale-125 transition-transform">
                     <div className="w-1.5 h-1.5 bg-white rounded-full"></div>
                   </div>
-                  Đang xem câu này
+                  Current Focus
                 </div>
               </div>
             </div>
-          </div>
-        </div>
 
-        {/* Warning Modal Overlay - Anti Cheating */}
+            {/* Anti-Cheating Floating Badge */}
+            <div className="p-8 bg-rose-50 rounded-[2.5rem] border border-rose-100 flex items-center gap-5 group hover:bg-rose-100 transition-colors">
+               <div className="w-14 h-14 rounded-2xl bg-rose-500 text-white flex items-center justify-center shadow-lg shadow-rose-200 group-hover:animate-bounce">
+                  <Shield className="w-6 h-6" />
+               </div>
+               <div>
+                  <p className="text-[10px] font-black text-rose-500 uppercase tracking-widest">Active Guard</p>
+                  <p className="text-xs font-bold text-rose-900 leading-tight">Hệ thống chống gian lận đang giám sát</p>
+               </div>
+            </div>
+          </aside>
+        </main>
+
+        {/* High-Tech Warning Modal */}
         {showWarningModal && (
-          <div className="fixed inset-0 z-[9999] flex items-center justify-center bg-slate-900/90 backdrop-blur-md animate-in fade-in duration-300 px-4">
-            <div className="bg-white rounded-[3rem] p-8 md:p-12 max-w-xl w-full shadow-2xl border-[10px] border-red-50 text-center space-y-8 animate-in zoom-in-95 duration-500 relative">
-              <div className="w-28 h-28 bg-red-50 rounded-full flex items-center justify-center mx-auto ring-8 ring-red-50/50">
-                <AlertTriangle className="w-16 h-16 text-red-500 animate-bounce" />
+          <div className="fixed inset-0 z-[9999] flex items-center justify-center bg-slate-950/90 backdrop-blur-3xl animate-in fade-in duration-500 px-6">
+            <div className="glass-card bg-white/95 rounded-[4rem] p-12 md:p-20 max-w-2xl w-full shadow-[0_0_100px_rgba(244,63,94,0.3)] border-[16px] border-rose-50/50 text-center space-y-12 animate-in zoom-in-90 duration-700 relative overflow-hidden">
+              <div className="absolute -top-20 -left-20 w-80 h-80 bg-rose-500/10 blur-[100px] rounded-full"></div>
+              
+              <div className="w-32 h-32 bg-rose-500 rounded-[2.5rem] flex items-center justify-center mx-auto shadow-2xl shadow-rose-200 animate-pulse relative z-10">
+                <AlertTriangle className="w-16 h-16 text-white" />
               </div>
               
-              <div className="space-y-4">
-                <h2 className="text-4xl font-black text-red-600 tracking-tight leading-none uppercase">Cảnh báo vi phạm</h2>
-                <div className="h-1.5 w-24 bg-red-500 mx-auto rounded-full"></div>
-                <p className="text-xl md:text-2xl font-black text-slate-900 leading-tight bg-red-50 py-4 px-6 rounded-2xl border border-red-100">{warningMessage}</p>
+              <div className="space-y-6 relative z-10">
+                <h2 className="text-5xl font-black text-rose-600 tracking-tighter uppercase leading-none">Security Alert</h2>
+                <div className="h-2 w-32 bg-rose-600/20 mx-auto rounded-full overflow-hidden">
+                   <div className="h-full bg-rose-600 w-1/2 animate-shimmer"></div>
+                </div>
+                <p className="text-2xl md:text-3xl font-black text-slate-900 leading-tight bg-rose-50/50 py-8 px-10 rounded-[2rem] border-2 border-rose-100 shadow-inner">{warningMessage}</p>
               </div>
 
-              <div className="p-8 bg-slate-50 rounded-[2rem] border-2 border-slate-100 space-y-4">
+              <div className="p-10 bg-slate-900 rounded-[3rem] space-y-6 relative z-10">
                 <div className="flex justify-between items-center px-4">
-                   <span className="text-sm font-black text-slate-400 uppercase tracking-widest">Mức độ vi phạm</span>
-                   <span className="text-2xl font-black text-red-600">{warningCount}<span className="text-slate-300">/</span>3</span>
+                   <span className="text-[10px] font-black text-slate-500 uppercase tracking-[0.3em]">Violation Severity</span>
+                   <span className="text-3xl font-black text-rose-500">{warningCount}<span className="text-slate-700"> / </span>3</span>
                 </div>
-                <div className="w-full bg-slate-200 h-4 rounded-full overflow-hidden">
+                <div className="w-full bg-slate-800 h-5 rounded-full overflow-hidden p-1">
                   <div 
-                    className="bg-red-500 h-full transition-all duration-1000 ease-out shadow-lg shadow-red-500/50" 
+                    className="bg-rose-500 h-full rounded-full transition-all duration-1000 ease-out shadow-[0_0_20px_rgba(244,63,94,0.5)]" 
                     style={{ width: `${(warningCount / 3) * 100}%` }}
                   ></div>
                 </div>
-                <p className="text-[10px] font-black text-red-500 uppercase tracking-[0.2em] pt-2">
-                  {warningCount >= 3 ? 'ĐANG TỰ ĐỘNG NỘP BÀI VÀ ĐÌNH CHỈ THI...' : 'NẾU VI PHẠM 3 LẦN, BÀI THI SẼ TỰ ĐỘNG NỘP!'}
+                <p className="text-[10px] font-black text-rose-400 uppercase tracking-[0.2em] pt-2 italic">
+                  {warningCount >= 3 ? 'TERMINATING SESSION IMMEDIATELY...' : '3 VIOLATIONS WILL RESULT IN AUTOMATIC DISQUALIFICATION'}
                 </p>
               </div>
 
               <Button 
-                className="w-full h-20 text-xl font-black rounded-3xl bg-slate-900 hover:bg-black text-white shadow-2xl shadow-slate-900/20 transition-all active:scale-95"
-                onClick={() => {
-                  if (warningCount < 3) setShowWarningModal(false);
-                }}
+                className="w-full h-24 text-2xl font-black rounded-[2rem] bg-rose-600 hover:bg-rose-700 text-white shadow-2xl shadow-rose-200 transition-all active:scale-95 relative z-10"
+                onClick={() => { if (warningCount < 3) setShowWarningModal(false); }}
                 disabled={warningCount >= 3}
               >
-                {warningCount >= 3 ? 'VUI LÒNG ĐỢI...' : 'TÔI ĐÃ HIỂU VÀ CAM KẾT'}
+                {warningCount >= 3 ? 'SYSTEM LOCK' : 'I UNDERSTAND & ACKNOWLEDGE'}
               </Button>
             </div>
           </div>
         )}
 
-        {/* Result Modal - Immediate Score Feedback */}
+        {/* Grand Finale Result Modal */}
         {showResultModal && examResult && (
-          <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-slate-900/90 backdrop-blur-md animate-in fade-in duration-300">
-            <div className="bg-white rounded-[4rem] w-full max-w-lg overflow-hidden shadow-[0_0_80px_rgba(0,0,0,0.3)] animate-in zoom-in-95 duration-500 flex flex-col items-center p-12 text-center relative">
-              <div className="absolute top-0 left-0 w-full h-40 bg-gradient-to-b from-primary/10 to-transparent"></div>
+          <div className="fixed inset-0 z-[100] flex items-center justify-center p-6 bg-slate-950/95 backdrop-blur-3xl animate-in fade-in duration-1000">
+            <div className="bg-white rounded-[5rem] w-full max-w-2xl overflow-hidden shadow-[0_0_120px_rgba(0,0,0,0.5)] animate-in zoom-in-90 duration-1000 flex flex-col items-center p-16 md:p-24 text-center relative">
+              <div className="absolute top-0 left-0 w-full h-[500px] premium-gradient opacity-10 blur-[150px]"></div>
               
-              <div className="w-32 h-32 rounded-full bg-primary/10 flex items-center justify-center mb-8 relative z-10 ring-8 ring-primary/5">
-                <Trophy className="w-16 h-16 text-primary" />
+              <div className="w-40 h-40 rounded-[3rem] premium-gradient flex items-center justify-center mb-10 relative z-10 shadow-[0_40px_80px_-15px_rgba(79,70,229,0.5)] rotate-12 hover:rotate-0 transition-transform duration-700">
+                <Trophy className="w-20 h-20 text-white" />
               </div>
 
-              <h2 className="text-4xl font-black text-slate-900 mb-2 relative z-10 tracking-tight leading-none uppercase">Chúc mừng!</h2>
-              <p className="text-slate-500 font-bold mb-10 text-lg uppercase tracking-widest">Bạn đã hoàn tất bài thi</p>
+              <div className="space-y-4 relative z-10 mb-16">
+                 <h2 className="text-6xl md:text-7xl font-black text-slate-900 tracking-tighter leading-none uppercase">Excellent!</h2>
+                 <p className="text-slate-400 font-black text-sm uppercase tracking-[0.4em]">MISSION ACCOMPLISHED</p>
+              </div>
 
-              <div className="bg-slate-50/50 backdrop-blur-sm rounded-[3rem] p-10 w-full mb-10 border-2 border-white shadow-inner flex flex-col items-center relative overflow-hidden">
-                <div className="absolute top-0 left-0 w-full h-full opacity-10 bg-[url('https://www.transparenttextures.com/patterns/cubes.png')]"></div>
-                <div className="text-[10px] font-black text-slate-400 uppercase tracking-[0.3em] mb-4 relative z-10">Điểm số đạt được</div>
-                <div className="text-8xl font-black text-primary tracking-tighter relative z-10 drop-shadow-sm">
+              <div className="glass-card rounded-[4rem] p-12 w-full mb-16 border-slate-100 shadow-2xl relative overflow-hidden group/res">
+                <div className="absolute inset-0 premium-gradient opacity-0 group-hover/res:opacity-[0.03] transition-opacity"></div>
+                <div className="text-[10px] font-black text-slate-400 uppercase tracking-[0.4em] mb-6">Mastery Score</div>
+                <div className="text-9xl font-black text-slate-900 tracking-tighter leading-none drop-shadow-2xl">
                   {((examResult.percentage / 100) * (examResult.totalScore || 10)).toFixed(1)}
                 </div>
-                <div className="text-xs font-black text-slate-400 mt-2 relative z-10 uppercase tracking-widest">Trên thang điểm {examResult.totalScore || 10}</div>
+                <div className="text-[10px] font-black text-slate-300 mt-4 uppercase tracking-[0.2em]">Based on 10.0 scale system</div>
                 
-                <div className="mt-10 grid grid-cols-2 gap-4 w-full relative z-10">
-                   <div className="bg-white rounded-[2rem] p-5 border border-slate-100 shadow-sm">
-                      <div className="text-[10px] font-black text-emerald-500 uppercase tracking-widest mb-1">Số câu đúng</div>
-                      <div className="text-2xl font-black text-slate-800">{examResult.correctCount} <span className="text-slate-300 font-light">/</span> {examResult.totalQuestions}</div>
+                <div className="mt-16 grid grid-cols-2 gap-8 w-full">
+                   <div className="bg-slate-50 rounded-[2.5rem] p-8 border border-white shadow-inner group/stat2 hover:bg-emerald-50 transition-colors">
+                      <div className="text-[10px] font-black text-emerald-500 uppercase tracking-widest mb-2">Accuracy</div>
+                      <div className="text-3xl font-black text-slate-900">{examResult.correctCount}<span className="text-slate-300 font-light mx-2">/</span>{examResult.totalQuestions}</div>
                    </div>
-                   <div className="bg-white rounded-[2rem] p-5 border border-slate-100 shadow-sm">
-                      <div className="text-[10px] font-black text-primary uppercase tracking-widest mb-1">Thời gian</div>
-                      <div className="text-2xl font-black text-slate-800">
+                   <div className="bg-slate-50 rounded-[2.5rem] p-8 border border-white shadow-inner group/stat2 hover:bg-indigo-50 transition-colors">
+                      <div className="text-[10px] font-black text-indigo-500 uppercase tracking-widest mb-2">Time Expended</div>
+                      <div className="text-3xl font-black text-slate-900">
                         {Math.floor(examResult.timeTaken / 60)}:{(examResult.timeTaken % 60).toString().padStart(2, '0')}
                       </div>
                    </div>
                 </div>
               </div>
 
-              <div className="flex flex-col gap-4 w-full relative z-10">
+              <div className="flex flex-col gap-6 w-full relative z-10">
                 <Button 
-                  className="w-full h-20 text-xl font-black rounded-3xl bg-primary hover:bg-primary/90 text-white shadow-2xl shadow-primary/20 transition-all active:scale-95 group"
+                  className="w-full h-24 text-2xl font-black rounded-[2.5rem] bg-slate-900 hover:bg-primary text-white shadow-[0_40px_80px_-20px_rgba(15,23,42,0.4)] transition-all duration-500 active:scale-95 group"
                   onClick={() => router.push(`/results/${examResult._id}?type=result`)}
                 >
-                  XEM CHI TIẾT KẾT QUẢ <ChevronRight className="ml-2 w-6 h-6 group-hover:translate-x-1 transition-transform" />
+                  REVIEW INSIGHTS <ArrowRight className="ml-4 w-8 h-8 group-hover:translate-x-3 transition-transform" />
                 </Button>
                 <Button 
                   variant="ghost"
-                  className="w-full h-14 text-slate-400 font-black hover:bg-slate-100 rounded-2xl uppercase tracking-widest"
+                  className="w-full h-16 text-slate-300 font-black hover:text-slate-900 hover:bg-slate-50 rounded-[2rem] uppercase tracking-[0.3em] text-[10px]"
                   onClick={() => router.push('/dashboard')}
                 >
-                  Quay lại trang chủ
+                  Return to Command Center
                 </Button>
               </div>
             </div>
           </div>
         )}
       </div>
-    </PermissionProtect>
   );
 }

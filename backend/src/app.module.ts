@@ -11,9 +11,10 @@ import { ResultsModule } from './modules/results/results.module';
 import { DocumentsModule } from './modules/documents/documents.module';
 import { AuthModule } from './modules/auth/auth.module';
 import { RolesModule } from './modules/roles/roles.module';
-// import { LogsModule } from './modules/logs/logs.module';
+import { LogsModule } from './modules/logs/logs.module';
 import { SettingsModule } from './modules/settings/settings.module';
 import { NotificationsModule } from './modules/notifications/notifications.module';
+import { AIModule } from './modules/ai/ai.module';
 import { ScheduleModule } from '@nestjs/schedule';
 
 @Module({
@@ -37,9 +38,10 @@ import { ScheduleModule } from '@nestjs/schedule';
     DocumentsModule,
     AuthModule,
     RolesModule,
-    // LogsModule,
+    LogsModule,
     SettingsModule,
     NotificationsModule,
+    AIModule,
   ],
   controllers: [AppController],
   providers: [AppService],

@@ -7,7 +7,36 @@ import {
   IsBoolean,
   IsMongoId,
   IsDateString,
+  ValidateNested,
 } from 'class-validator';
+import { Type } from 'class-transformer';
+
+class NestedQuestionDto {
+  @IsString()
+  @IsNotEmpty()
+  content: string;
+
+  @IsOptional()
+  @IsString()
+  mediaUrl?: string;
+
+  @IsArray()
+  @ValidateNested({ each: true })
+  @Type(() => Object) // Simplified for nested
+  options: { label: string; text: string }[];
+
+  @IsString()
+  @IsNotEmpty()
+  correctAnswer: string;
+
+  @IsOptional()
+  @IsString()
+  explanation?: string;
+
+  @IsOptional()
+  @IsString()
+  difficulty?: string;
+}
 
 export class CreateExamDto {
   @IsString()
@@ -19,8 +48,15 @@ export class CreateExamDto {
   courseId: string;
 
   @IsArray()
+  @IsOptional()
   @IsMongoId({ each: true })
-  questionIds: string[];
+  questionIds?: string[];
+
+  @IsOptional()
+  @IsArray()
+  @ValidateNested({ each: true })
+  @Type(() => NestedQuestionDto)
+  newQuestions?: NestedQuestionDto[];
 
   @IsNumber()
   @IsNotEmpty()
@@ -28,7 +64,7 @@ export class CreateExamDto {
 
   @IsNumber()
   @IsOptional()
-  totalScore?: number; // minutes
+  totalScore?: number;
 
   @IsOptional()
   @IsNumber()

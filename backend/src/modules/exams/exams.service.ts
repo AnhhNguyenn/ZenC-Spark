@@ -11,6 +11,7 @@ import { Cron, CronExpression } from '@nestjs/schedule';
 import { Exam } from './schemas/exam.schema';
 import { DraftAnswer } from './schemas/draft-answer.schema';
 import { Result } from '../results/schemas/result.schema';
+import { NotificationsGateway } from '../notifications/notifications.gateway';
 import { Question } from '../questions/schemas/question.schema';
 import { CreateExamDto } from './dto/create-exam.dto';
 import { UpdateExamDto } from './dto/update-exam.dto';
@@ -27,18 +28,46 @@ export class ExamsService {
     @InjectModel(DraftAnswer.name) private draftModel: Model<DraftAnswer>,
     @InjectModel(Result.name) private resultModel: Model<Result>,
     @InjectModel(Question.name) private questionModel: Model<Question>,
+    private notificationsGateway: NotificationsGateway,
   ) {}
 
   async create(createExamDto: CreateExamDto, userId: string): Promise<Exam> {
+    const { newQuestions, questionIds = [], ...examData } = createExamDto;
+    
+    const finalQuestionIds = [...questionIds];
+
+    // If there are new inline questions, save them first
+    if (newQuestions && newQuestions.length > 0) {
+      const savedQuestions = await Promise.all(
+        newQuestions.map((q) => {
+          const question = new this.questionModel({
+            ...q,
+            courseId: new Types.ObjectId(createExamDto.courseId),
+            teacherId: new Types.ObjectId(userId),
+          });
+          return question.save();
+        }),
+      );
+      finalQuestionIds.push(...savedQuestions.map((q) => q._id.toString()));
+    }
+
     const exam = new this.examModel({
-      ...createExamDto,
+      ...examData,
       courseId: new Types.ObjectId(createExamDto.courseId),
       teacherId: new Types.ObjectId(userId),
-      questionIds: createExamDto.questionIds.map(
+      questionIds: finalQuestionIds.map(
         (id) => new Types.ObjectId(id),
       ),
     });
-    return exam.save();
+    const savedExam = await exam.save();
+
+    // Broadcast new exam notification
+    this.notificationsGateway.broadcast('newExam', {
+      title: savedExam.title,
+      courseId: savedExam.courseId,
+    });
+
+    return savedExam;
   }
 
   async findAll(paginationDto: PaginationDto, courseId?: string, user?: any) {

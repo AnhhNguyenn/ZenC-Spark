@@ -3,6 +3,7 @@ import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
 import { AppLayout } from "@/components/layout/AppLayout";
 import { Toaster } from "@/components/ui/sonner";
+import { SocketProvider } from "@/providers/SocketProvider";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -30,8 +31,10 @@ export default function RootLayout({
       className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
     >
       <body className="min-h-full h-full flex flex-col bg-background text-foreground">
-        <AppLayout>{children}</AppLayout>
-        <Toaster position="top-right" />
+        <SocketProvider>
+          <AppLayout>{children}</AppLayout>
+          <Toaster position="top-right" />
+        </SocketProvider>
       </body>
     </html>
   );

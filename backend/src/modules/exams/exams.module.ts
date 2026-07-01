@@ -4,6 +4,7 @@ import { Exam, ExamSchema } from './schemas/exam.schema';
 import { DraftAnswer, DraftAnswerSchema } from './schemas/draft-answer.schema';
 import { ResultsModule } from '../results/results.module';
 import { QuestionsModule } from '../questions/questions.module';
+import { NotificationsModule } from '../notifications/notifications.module';
 import { ExamsService } from './exams.service';
 import { ExamsController } from './exams.controller';
 
@@ -15,6 +16,7 @@ import { ExamsController } from './exams.controller';
     ]),
     ResultsModule,
     QuestionsModule,
+    NotificationsModule,
   ],
   controllers: [ExamsController],
   providers: [ExamsService],
